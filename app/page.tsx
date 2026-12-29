@@ -194,7 +194,7 @@ const serviceHeroImages: Record<string, string> = {
   "Women's salon": '/services/optimized/salon-at-home.webp',
   "Men's salon": '/services/optimized/mens-salon-premium.webp',
   'Home cleaning': '/services/optimized/home-cleaning.webp',
-  'AC repair': '/services/optimized/appliance-care-black-uniform.webp',
+  'AC repair': '/services/optimized/ac-care-hero.webp',
   Refrigerator: '/services/optimized/appliance-care-black-uniform.webp',
   Microwave: '/services/optimized/appliance-care-black-uniform.webp',
   'Washing machine': '/services/optimized/washing-machine-hero.webp',
@@ -217,9 +217,14 @@ const serviceHeroEyebrows: Record<string, string> = {
 
 function serviceFeatureSlides(items: ServiceTuple[]): FeaturedTuple[] {
   return items.map(([name, description, image]) => {
-    const appliance = !serviceHeroImages[name] && (name.toLowerCase().includes('repair') || name.toLowerCase().includes('appliance'));
-    const heroImage = serviceHeroImages[name] || (appliance ? '/services/optimized/appliance-care.webp' : image);
-    const eyebrow = serviceHeroEyebrows[name] || (['AC repair', 'Refrigerator', 'Microwave', 'Washing machine', 'Geyser', 'Water purifier', 'Kitchen chimney'].includes(name) ? 'APPLIANCE CARE' : 'FEATURED SERVICE');
+    const normalizedName = name.trim().toLowerCase();
+    const heroKey = Object.keys(serviceHeroImages).find(key => key.toLowerCase() === normalizedName);
+    const eyebrowKey = Object.keys(serviceHeroEyebrows).find(key => key.toLowerCase() === normalizedName);
+    const appliance = !heroKey && (normalizedName.includes('repair') || normalizedName.includes('appliance'));
+    const keywordHero = normalizedName.includes('ac') ? serviceHeroImages['AC repair'] : normalizedName.includes('geyser') ? serviceHeroImages.Geyser : normalizedName.includes('washing') ? serviceHeroImages['Washing machine'] : undefined;
+    const heroImage = keywordHero || (heroKey ? serviceHeroImages[heroKey] : (appliance ? '/services/optimized/appliance-care.webp' : image));
+    const applianceNames = ['ac repair', 'refrigerator', 'microwave', 'washing machine', 'geyser', 'water purifier', 'kitchen chimney'];
+    const eyebrow = (eyebrowKey ? serviceHeroEyebrows[eyebrowKey] : undefined) || (applianceNames.includes(normalizedName) ? 'APPLIANCE CARE' : 'FEATURED SERVICE');
     const title = name === 'Hire a driver' ? 'Your day, in good hands' : name === 'Car pooling' ? 'Share the ride, split the journey.' : `${name} care, handled.`;
     const body = description;
     return [eyebrow, title, body, 'Book now', heroImage, name];
@@ -592,8 +597,10 @@ function RestoredShowcase({ serviceItems = services, featureItems = featured, on
       <div className={`serviceSlider slide${active}`}>
         <img
           className="serviceSliderImage"
+          key={slide[5] || slide[0]}
           src={optimizedImageSource(slide[4])}
           alt=""
+          style={{ objectPosition: (slide[5] || slide[0]).toLowerCase().includes('car pooling') ? 'center 26%' : 'center' }}
           loading={active === 0 ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={active === 0 ? 'high' : 'low'}
