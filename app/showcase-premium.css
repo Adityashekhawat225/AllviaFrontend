@@ -1,0 +1,39 @@
+.serviceSlider {
+  background-color: #1a1a1a;
+  background-position: center;
+  background-size: cover;
+}
+
+.sliderCopy {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 42px;
+}
+
+.sliderCopy > p {
+  display: -webkit-box;
+  overflow: hidden;
+  max-height: 2.9em;
+  margin-bottom: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sliderCopy > button {
+  min-height: 42px;
+  margin-top: auto;
+  flex: 0 0 auto;
+  padding-inline: 15px;
+}
+
+@media (max-width: 900px) {
+  .sliderCopy {
+    padding-bottom: 38px;
+  }
+
+  .sliderCopy > button {
+    min-height: 40px;
+    margin-top: auto;
+  }
+}

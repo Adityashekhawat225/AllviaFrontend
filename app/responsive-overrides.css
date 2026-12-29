@@ -1,0 +1,1802 @@
+/* Responsive hardening for phones, tablets and narrow desktop windows. */
+html,
+body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+}
+
+.premiumHeader {
+  position: relative;
+  z-index: 40;
+}
+
+.premiumSearch {
+  position: relative;
+  z-index: 50;
+}
+
+.searchResults {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 7px;
+  border: 1px solid #e1dfd9;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 18px 35px rgba(24, 32, 57, .14);
+}
+
+.searchResult {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  border-radius: 10px;
+  color: #182039;
+  text-align: left;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.searchResult:hover,
+.searchResult:focus-visible {
+  background: #f3f1fb;
+  outline: none;
+  transform: translateX(2px);
+}
+
+.searchResultIcon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #f0edff;
+  color: #7154d7;
+}
+
+.searchResult > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.searchResult b {
+  overflow: hidden;
+  color: #182039;
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResult small {
+  overflow: hidden;
+  color: #858793;
+  font-size: 9px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResult > strong {
+  flex: 0 0 auto;
+  color: #182039;
+  font-size: 10px;
+}
+
+.searchResultEmpty {
+  padding: 17px 12px;
+  color: #686b78;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.searchResultEmpty small {
+  display: block;
+  margin-top: 4px;
+  color: #999ba4;
+  font-size: 9px;
+}
+
+button,
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+.premiumApp {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.addressButton {
+  min-height: 54px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid #e4e4e1;
+  background: #fff;
+  color: #111214;
+  box-shadow: 0 9px 22px rgba(17, 18, 20, .08);
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.addressButton:hover {
+  background: #fafaf8;
+  box-shadow: 0 12px 26px rgba(17, 18, 20, .12);
+  transform: translateY(-1px);
+}
+
+.addressButton svg,
+.addressButton i {
+  color: #111214;
+}
+
+.addressButton small {
+  color: #73757a;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.addressButton strong {
+  color: #111214;
+  font-size: 12px;
+}
+
+.mobileLocationAccount {
+  display: none !important;
+}
+
+.showcase,
+.trendingSection,
+.belowGrid,
+.serviceCarousel {
+  width: calc(100% - 36px);
+  max-width: 1230px;
+}
+
+.premiumHeader > *,
+.showcase > *,
+.belowGrid > *,
+.trendingSection > *,
+.footerTop > *,
+.footerBottom > * {
+  min-width: 0;
+}
+
+/* The appliance artwork is a four-by-two sprite. Cards are landscape, so
+   the sprite needs to fill both axes instead of cropping the lower half. */
+.trendCard {
+  width: 232px;
+  min-height: 208px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border-color: #e5e2dc;
+  box-shadow: 0 12px 28px rgba(17, 18, 20, .09);
+}
+
+.trendCard:hover {
+  box-shadow: 0 18px 34px rgba(17, 18, 20, .14);
+}
+
+.trendImage {
+  height: 126px;
+  flex: 0 0 126px;
+  background-color: #f6f0e8;
+  background-repeat: no-repeat;
+}
+
+.trendSheetImage {
+  background-size: 400% 200% !important;
+}
+
+.trendImage > span {
+  left: 11px;
+  top: 11px;
+  padding: 5px 7px;
+  border: 1px solid rgba(17, 18, 20, .08);
+  box-shadow: 0 5px 12px rgba(17, 18, 20, .12);
+}
+
+.trendImage button {
+  right: 11px;
+  bottom: 10px;
+  width: 30px;
+  height: 30px;
+}
+
+.trendInfo {
+  min-height: 80px;
+  padding: 14px 14px 15px;
+  align-items: center;
+}
+
+.trendInfo h3 {
+  font-size: 13px;
+  letter-spacing: -.3px;
+}
+
+.trendInfo p {
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.trendInfo strong {
+  font-size: 10px;
+}
+
+.checkoutAddressSection {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #e5e5e1;
+  border-radius: 13px;
+  background: #fafaf8;
+}
+
+.checkoutAddressHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkoutAddressHeading span {
+  color: #242528;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.checkoutAddressHeading small {
+  color: #8b8d91;
+  font-size: 9px;
+  text-align: right;
+}
+
+.checkoutAddressChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.checkoutAddressChoice {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px;
+  border: 1px solid #e1e1dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #5f6268;
+  text-align: left;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.checkoutAddressChoice:hover,
+.checkoutAddressChoice.active {
+  border-color: #111;
+  background: #f2f2ef;
+  color: #111;
+  box-shadow: 0 5px 12px rgba(17, 18, 20, .07);
+}
+
+.checkoutAddressChoice svg {
+  flex: 0 0 auto;
+}
+
+.checkoutAddressChoice span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.checkoutAddressChoice b {
+  font-size: 10px;
+  line-height: 1.15;
+}
+
+.checkoutAddressChoice small {
+  color: #85878c;
+  font-size: 8px;
+  line-height: 1.2;
+}
+
+.checkoutDetectedAddress {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px dashed #d9d9d4;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.checkoutDetectedAddress > svg {
+  flex: 0 0 auto;
+  color: #111;
+}
+
+.checkoutDetectedAddress > span {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.checkoutDetectedAddress b,
+.checkoutAddressSummary b {
+  overflow: hidden;
+  color: #222;
+  font-size: 10px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkoutDetectedAddress small,
+.checkoutAddressSummary small {
+  color: #7b7d82;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.checkoutDetectedAddress button {
+  flex: 0 0 auto;
+  border: 1px solid #d8d8d4;
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: #111;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.checkoutManualAddress {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.checkoutLocateManual {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #d8d8d4;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.checkoutLocateManual:hover:not(:disabled) {
+  border-color: #111;
+  background: #f2f2ef;
+}
+
+.checkoutLocateManual:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.checkoutManualAddress label {
+  gap: 6px;
+}
+
+.checkoutAddressGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr .8fr;
+  gap: 7px;
+}
+
+.checkoutAddressGrid label {
+  min-width: 0;
+}
+
+.checkoutAddressGrid input,
+.checkoutManualAddress input {
+  min-width: 0;
+  height: 39px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.checkoutAddressMessage {
+  margin: 0;
+  color: #3d7057;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.checkoutAddressMessage.error {
+  color: #b43b45;
+}
+
+.checkoutAddressSummary {
+  align-items: flex-start;
+}
+
+.checkoutAddressSummary > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+@media (max-width: 1100px) {
+  .premiumHeader {
+    padding-left: 24px;
+    padding-right: 24px;
+    gap: 14px;
+  }
+
+  .showcase,
+  .trendingSection,
+  .belowGrid,
+  .serviceCarousel {
+    width: calc(100% - 36px);
+  }
+
+  .showcase {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .belowGrid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .premiumApp {
+    padding-bottom: 96px;
+  }
+
+  .premiumHeader {
+    height: auto;
+    min-height: 64px;
+    padding: 10px 14px 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px;
+    grid-template-areas:
+      "brand cart"
+      "address address"
+      "search search";
+    gap: 9px 8px;
+    align-items: center;
+  }
+
+  .premiumBrand {
+    grid-area: brand;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .premiumBrand > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cartButton {
+    grid-area: cart;
+    justify-self: end;
+    width: 38px;
+    height: 38px;
+  }
+
+  .profileButton {
+    display: none;
+  }
+
+  .addressButton {
+    grid-area: address;
+    display: flex;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: 15px;
+  }
+
+  .addressButton > span {
+    min-width: 0;
+  }
+
+  .addressButton strong {
+    display: block;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobileLocationAccount {
+    display: grid !important;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid #e4e4e1;
+    background: #f7f7f5;
+    color: #111214;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+    transform: translateY(-50%);
+  }
+
+  .premiumSearch {
+    grid-area: search;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    height: 42px;
+    padding: 0 13px;
+  }
+
+  .premiumSearch input {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .showcase,
+  .trendingSection,
+  .belowGrid,
+  .serviceCarousel {
+    width: auto;
+    max-width: none;
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+
+  .showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    margin-top: 16px;
+  }
+
+  .showcaseMenu {
+    min-width: 0;
+    padding: 16px 13px;
+    border-radius: 16px;
+  }
+
+  .showcaseHeading {
+    gap: 10px;
+  }
+
+  .showcaseHeading h2 {
+    font-size: 21px;
+  }
+
+  .showcaseHeading small {
+    font-size: 9px;
+  }
+
+  .menuList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 4px;
+  }
+
+  .menuList button {
+    position: relative;
+    min-width: 0;
+    gap: 6px;
+    padding: 7px 4px;
+  }
+
+  .menuImage {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px #1111, 0 7px 15px #11111112;
+  }
+
+  .menuList button {
+    min-height: 102px;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px 8px;
+    background: #fcfcfb;
+    border: 1px solid #eeeeeb;
+  }
+
+  .menuList button:hover {
+    background: #f7f7f4;
+    border-color: #dcdcd8;
+  }
+
+  .menuList button > span:nth-child(2) {
+    width: 100%;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .menuList b {
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .menuList small {
+    font-size: 8px;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .menuList em {
+    position: absolute;
+    right: 7px;
+    top: 8px;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .showAll {
+    padding-top: 12px;
+    margin-top: 9px;
+    font-size: 11px;
+  }
+
+  .serviceSlider {
+    width: 100%;
+    height: 248px;
+    min-height: 248px;
+    margin-top: 0;
+    padding: 23px 19px;
+    border-radius: 16px;
+    background-position: center;
+  }
+
+  .sliderCopy {
+    width: 79%;
+    min-width: 0;
+  }
+
+  .sliderCopy > small {
+    margin-top: 14px;
+    font-size: 8px;
+  }
+
+  .sliderCount {
+    font-size: 9px;
+  }
+
+  .sliderCopy h2 {
+    max-width: 210px;
+    font-size: 28px;
+    letter-spacing: -1.4px;
+    overflow-wrap: anywhere;
+  }
+
+  .sliderCopy p {
+    max-width: 190px;
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .sliderCopy > button {
+    margin-top: 10px;
+    margin-bottom: 34px;
+    padding: 9px 12px;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .rightShowcase .sliderControls {
+    right: 10px;
+    bottom: 9px;
+    left: auto;
+  }
+
+  .trendingSection {
+    margin-top: 30px;
+  }
+
+  .trendingHeader {
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+
+  .trendingHeader h2 {
+    font-size: 25px;
+  }
+
+  .trendingHeader p {
+    font-size: 11px;
+  }
+
+  .trendingBadge {
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+
+  .trendingViewport {
+    border-radius: 18px;
+  }
+
+  .trendingTrack {
+    gap: 9px;
+    padding: 0 9px;
+    animation-duration: 44s;
+  }
+
+  .trendCard {
+    width: 190px;
+    min-height: 194px;
+    border-radius: 14px;
+  }
+
+  .trendImage {
+    height: 116px;
+    flex-basis: 116px;
+  }
+
+  .trendInfo {
+    min-height: 78px;
+    padding: 11px 11px 12px;
+  }
+
+  .trendInfo p {
+    max-width: 104px;
+  }
+
+  .trendingFooter {
+    padding-top: 11px;
+    font-size: 9px;
+  }
+
+  .belowGrid {
+    display: block;
+    margin-top: 42px;
+    margin-bottom: 48px;
+  }
+
+  .driverPanel,
+  .trustPanel {
+    min-width: 0;
+    border-radius: 18px;
+    padding: 23px 18px;
+  }
+
+  .driverPanel {
+    min-height: 315px;
+  }
+
+  .driverPanel h2 {
+    max-width: 220px;
+    font-size: 32px;
+    line-height: .98;
+  }
+
+  .driverPanel p {
+    max-width: 210px;
+    font-size: 11px;
+  }
+
+  .driverPanel button {
+    padding: 11px 13px;
+    font-size: 11px;
+  }
+
+  .driverVisual {
+    right: 13px;
+    bottom: 14px;
+    width: 128px;
+    height: 68px;
+    padding: 11px;
+    border-radius: 13px;
+  }
+
+  .driverVisual span {
+    font-size: 7px;
+  }
+
+  .driverVisual b {
+    font-size: 25px;
+  }
+
+  .trustPanel {
+    min-height: 290px;
+    margin-top: 12px;
+  }
+
+  .trustPanel h2 {
+    font-size: 31px;
+  }
+
+  .trustPanel:after {
+    right: 25px;
+    top: 31px;
+  }
+
+  .trustItem {
+    margin-top: 11px;
+    padding: 9px 10px;
+  }
+
+  .siteFooter {
+    margin-top: 38px !important;
+  }
+
+  .footerTop {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .footerBottom {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .bookingBackdrop,
+  .catalogBackdrop,
+  .locationPickerBackdrop,
+  .loginBackdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .checkoutAddressSection {
+    padding: 10px;
+  }
+
+  .checkoutAddressHeading {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .checkoutAddressHeading small {
+    text-align: left;
+  }
+
+  .checkoutAddressGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .checkoutAddressGrid label:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .bookingModal {
+    width: 100%;
+    max-height: calc(100dvh - 8px);
+    padding: 24px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .bookingModal h2 {
+    font-size: 25px;
+  }
+
+  .bookingModal form {
+    gap: 11px;
+  }
+
+  .bookingModal input,
+  .timeSlotSelectField select {
+    height: 46px;
+  }
+
+  .bookingSubmit {
+    min-height: 48px;
+  }
+
+  .serviceCatalogModal {
+    width: 100%;
+    max-height: calc(100dvh - 8px);
+    padding: 18px 13px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .catalogModalHero {
+    gap: 10px;
+    padding-right: 34px;
+    align-items: flex-start;
+  }
+
+  .catalogModalImage {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+  }
+
+  .catalogModalHero h2 {
+    font-size: 22px;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .catalogModalHero p {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .subServiceTabs {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .subServiceTabs button {
+    min-width: 132px;
+    padding: 10px 11px;
+  }
+
+  .catalogBody {
+    gap: 12px;
+    padding-top: 14px;
+  }
+
+  .childServiceRail {
+    gap: 6px;
+  }
+
+  .childServiceRail button {
+    min-height: 60px;
+    padding: 9px;
+  }
+
+  .planListHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .planCard {
+    padding: 13px;
+  }
+
+  .planMain h4 {
+    overflow-wrap: anywhere;
+  }
+
+  .cartDrawer {
+    width: 100%;
+    max-width: none;
+    height: min(100dvh, 760px);
+    max-height: 100dvh;
+    padding: 22px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .cartItems {
+    min-height: 0;
+  }
+
+  .cartTotal {
+    align-items: flex-start;
+  }
+
+  .cartTotal span {
+    max-width: 180px;
+    line-height: 1.4;
+  }
+
+  .locationPicker {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 26px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .locationPicker h2 {
+    font-size: 29px;
+  }
+
+  .loginModal {
+    width: 100%;
+    max-height: 92dvh;
+    overflow: auto;
+    padding: 28px 20px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .legalNav {
+    height: 66px;
+  }
+}
+
+@media (max-width: 380px) {
+  .premiumHeader {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .showcase,
+  .trendingSection,
+  .belowGrid {
+    margin-left: 9px;
+    margin-right: 9px;
+  }
+
+  .menuImage {
+    width: 48px;
+    height: 48px;
+  }
+
+  .menuList b {
+    font-size: 9px;
+  }
+
+  .serviceSlider {
+    height: 238px;
+    min-height: 238px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sliderCopy h2 {
+    font-size: 25px;
+  }
+
+  .sliderCopy p {
+    max-width: 165px;
+  }
+
+  .sliderCopy > button {
+    padding: 8px 10px;
+  }
+
+  .trendCard {
+    width: 180px;
+  }
+
+  .driverPanel,
+  .trustPanel {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .driverPanel h2,
+  .trustPanel h2 {
+    font-size: 29px;
+  }
+
+  .driverVisual {
+    width: 116px;
+  }
+
+  .bookingModal,
+  .serviceCatalogModal,
+  .cartDrawer,
+  .locationPicker,
+  .loginModal {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+.showcaseMenu {
+  padding: 24px 22px 18px;
+  border: 1px solid #e7e6e2;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff 0%, #fcfcfa 100%);
+  box-shadow: 0 18px 45px rgba(17, 18, 20, .07);
+}
+
+.showcaseHeading {
+  align-items: flex-start;
+  margin-bottom: 17px;
+}
+
+.showcaseHeading > div {
+  min-width: 0;
+}
+
+.showcaseHeading > div > span {
+  display: block;
+  color: #77797e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.showcaseHeading h2 {
+  margin-top: 7px;
+  color: #151618;
+  font-size: 25px;
+  letter-spacing: -1.3px;
+}
+
+.showcaseHeading h2 i {
+  color: #55575d;
+}
+
+.showcaseHeading p {
+  margin: 7px 0 0;
+  color: #97999e;
+  font-size: 10px;
+}
+
+.showcaseHeading > small {
+  margin-top: 2px;
+  padding: 6px 9px;
+  border: 1px solid #e9e8e4;
+  border-radius: 99px;
+  color: #77797f;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.menuList {
+  gap: 9px;
+}
+
+.menuList button {
+  min-height: 72px;
+  padding: 9px;
+  border: 1px solid #efeeeb;
+  border-radius: 14px;
+  background: #fff;
+  gap: 10px;
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+
+.menuList button:hover {
+  border-color: #d8d8d4;
+  background: #fafaf8;
+  box-shadow: 0 9px 19px rgba(17, 18, 20, .07);
+  transform: translateY(-2px);
+}
+
+.menuImage {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border: 1px solid #eceae5;
+  border-radius: 14px;
+  background-color: #f7f1e9;
+  box-shadow: inset 0 0 0 1px #1111, 0 6px 14px rgba(17, 18, 20, .08);
+}
+
+.menuList button > span:nth-child(2) {
+  gap: 4px;
+}
+
+.menuList b {
+  color: #171719;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.menuList small {
+  color: #85878c;
+  font-size: 9px;
+}
+
+.menuList em {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e7e6e1;
+  border-radius: 50%;
+  color: #171719;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.showAll {
+  margin-top: 15px;
+  padding: 15px 4px 0;
+  border-top-color: #e9e8e4;
+  color: #171719;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .showcaseMenu {
+    padding: 18px 13px 14px;
+    border-radius: 18px;
+  }
+
+  .showcaseHeading {
+    margin-bottom: 13px;
+  }
+
+  .showcaseHeading h2 {
+    font-size: 22px;
+  }
+
+  .showcaseHeading p {
+    font-size: 9px;
+  }
+
+  .menuList {
+    gap: 7px;
+  }
+
+  .menuList button {
+    min-height: 126px;
+    padding: 10px 7px 8px;
+    gap: 7px;
+  }
+
+  .menuImage {
+    width: 64px;
+    height: 64px;
+    border-radius: 17px;
+  }
+
+  .menuList button > span:nth-child(2) {
+    align-items: center;
+    text-align: center;
+  }
+
+  .menuList b {
+    font-size: 10px;
+  }
+
+  .menuList em {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+  }
+}
+
+.trendingTrack {
+  --trend-step: 266px;
+  animation: trendingSlide 72s infinite;
+  will-change: transform;
+}
+
+.trendCard {
+  width: 252px;
+  min-height: 382px;
+}
+
+.trendImage {
+  height: 252px;
+  flex-basis: 252px;
+  background-position: center;
+}
+
+/* Keep each appliance tile proportional inside the larger image frame. The
+   source artwork is a 4x2 square-tile sheet; `auto` preserves the source
+   ratio instead of squeezing each product into the card. */
+.trendSheetImage {
+  background-size: 400% auto !important;
+}
+
+.trendInfo {
+  min-height: 128px;
+  padding: 16px 14px 15px;
+}
+
+@keyframes trendingSlide {
+  0%, 4% { transform: translate3d(0, 0, 0); }
+  5%, 12% { transform: translate3d(calc(var(--trend-step) * -1), 0, 0); }
+  13%, 20% { transform: translate3d(calc(var(--trend-step) * -2), 0, 0); }
+  21%, 28% { transform: translate3d(calc(var(--trend-step) * -3), 0, 0); }
+  29%, 36% { transform: translate3d(calc(var(--trend-step) * -4), 0, 0); }
+  37%, 44% { transform: translate3d(calc(var(--trend-step) * -5), 0, 0); }
+  45%, 52% { transform: translate3d(calc(var(--trend-step) * -6), 0, 0); }
+  53%, 60% { transform: translate3d(calc(var(--trend-step) * -7), 0, 0); }
+  61%, 68% { transform: translate3d(calc(var(--trend-step) * -8), 0, 0); }
+  69%, 76% { transform: translate3d(calc(var(--trend-step) * -9), 0, 0); }
+  77%, 84% { transform: translate3d(calc(var(--trend-step) * -10), 0, 0); }
+  85%, 92% { transform: translate3d(calc(var(--trend-step) * -11), 0, 0); }
+  93%, 100% { transform: translate3d(calc(var(--trend-step) * -12), 0, 0); }
+}
+
+@media (max-width: 900px) {
+  .trendingTrack {
+    --trend-step: 234px;
+    animation-duration: 60s;
+  }
+
+  .trendCard {
+    width: 220px;
+    min-height: 350px;
+  }
+
+  .trendImage {
+    height: 220px;
+    flex-basis: 220px;
+  }
+}
+
+@media (max-width: 500px) {
+  .trendingTrack {
+    --trend-step: 220px;
+  }
+
+  .trendCard {
+    width: 206px;
+    min-height: 332px;
+  }
+
+  .trendImage {
+    height: 206px;
+    flex-basis: 206px;
+  }
+
+  .trendInfo {
+    min-height: 124px;
+  }
+}
+
+.driverPlansSection {
+  max-width: 1230px;
+  margin: 24px auto 0;
+  padding: 26px;
+  border: 1px solid #e6e5e1;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #fafaf8 0%, #f3f3f0 100%);
+  box-shadow: 0 16px 38px rgba(17, 18, 20, .06);
+}
+
+.driverPlansHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.driverPlansHeader h2 {
+  margin: 8px 0 7px;
+  color: #151618;
+  font-size: 29px;
+  letter-spacing: -1.4px;
+}
+
+.driverPlansHeader h2 i {
+  color: #55575d;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+}
+
+.driverPlansHeader p {
+  margin: 0;
+  color: #7e8086;
+  font-size: 11px;
+}
+
+.driverPlansBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #dfdfdc;
+  border-radius: 99px;
+  background: #fff;
+  color: #65676c;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.driverPlansBadge > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: 0 0 0 4px #1111;
+}
+
+.driverPlansGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.driverPlanCard {
+  min-width: 0;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #e3e2de;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(17, 18, 20, .05);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.driverPlanCard:hover {
+  transform: translateY(-4px);
+  border-color: #cfcfca;
+  box-shadow: 0 16px 28px rgba(17, 18, 20, .1);
+}
+
+.driverPlanCard.popular {
+  border-color: #111214;
+  background: #111214;
+  color: #fff;
+}
+
+.driverPlanTop,
+.driverPlanBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.driverPlanIcon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #f2f2ef;
+  color: #111;
+}
+
+.driverPlanCard.popular .driverPlanIcon {
+  background: #ffffff18;
+  color: #fff;
+}
+
+.driverPlanTop small {
+  color: #777a80;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  text-align: right;
+}
+
+.driverPlanCard.popular .driverPlanTop small {
+  color: #c5c6c9;
+}
+
+.driverPlanCard h3 {
+  margin: 20px 0 7px;
+  color: #111214;
+  font-size: 14px;
+  letter-spacing: -.3px;
+}
+
+.driverPlanCard.popular h3 {
+  color: #fff;
+}
+
+.driverPlanCard > p {
+  min-height: 43px;
+  margin: 0;
+  color: #777a80;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.driverPlanCard.popular > p {
+  color: #c5c6c9;
+}
+
+.driverPlanIncludes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.driverPlanIncludes span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #5f6268;
+  font-size: 9px;
+}
+
+.driverPlanIncludes svg {
+  flex: 0 0 auto;
+  color: #111;
+}
+
+.driverPlanCard.popular .driverPlanIncludes span {
+  color: #d2d3d5;
+}
+
+.driverPlanCard.popular .driverPlanIncludes svg {
+  color: #fff;
+}
+
+.driverPlanBottom {
+  align-items: flex-end;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #eeede9;
+}
+
+.driverPlanCard.popular .driverPlanBottom {
+  border-top-color: #ffffff22;
+}
+
+.driverPlanBottom > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.driverPlanBottom small {
+  color: #888a90;
+  font-size: 8px;
+}
+
+.driverPlanBottom strong {
+  color: #111214;
+  font-size: 15px;
+}
+
+.driverPlanCard.popular .driverPlanBottom small {
+  color: #bfc0c3;
+}
+
+.driverPlanCard.popular .driverPlanBottom strong {
+  color: #fff;
+}
+
+.driverPlanBottom button {
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #111214;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.driverPlanBottom button:hover {
+  background: #333438;
+}
+
+.driverPlanCard.popular .driverPlanBottom button {
+  background: #fff;
+  color: #111214;
+}
+
+@media (max-width: 1000px) {
+  .driverPlansGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .driverPlansSection {
+    margin: 22px 12px 0;
+    padding: 18px 13px;
+    border-radius: 18px;
+  }
+
+  .driverPlansHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .driverPlansHeader h2 {
+    font-size: 24px;
+  }
+
+  .driverPlansGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .driverPlanCard {
+    min-height: 245px;
+    padding: 12px;
+  }
+
+  .driverPlanCard h3 {
+    margin-top: 15px;
+    font-size: 12px;
+  }
+
+  .driverPlanCard > p {
+    min-height: 50px;
+    font-size: 9px;
+  }
+
+  .driverPlanBottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .driverPlanBottom button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 430px) {
+  .driverPlansGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Production accessibility and image performance hardening. */
+.footerColumn a {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.addressButton small,
+.locationExperienceTop,
+.locationExperienceCopy small {
+  color: #5f6268;
+}
+
+main.blurred {
+  display: none;
+}
+
+main.blurred .trendingTrack,
+main.blurred .serviceSliderImage {
+  animation-play-state: paused;
+}
+
+.trendingSection,
+.belowGrid,
+.driverPlansSection,
+.carPoolingSection,
+.washingMachineSection,
+.siteFooter {
+  content-visibility: auto;
+  contain-intrinsic-size: 620px;
+}
+
+.serviceSlider {
+  isolation: isolate;
+  background-image: none !important;
+}
+
+.serviceSliderImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  object-fit: cover;
+  object-position: center;
+  animation: serviceImageZoom 9s ease-in-out infinite alternate;
+}
+
+.serviceSliderOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .84) 0%, rgba(17, 17, 17, .62) 40%, rgba(17, 17, 17, .2) 74%, rgba(17, 17, 17, .04) 100%);
+}
+
+.serviceSlider > :not(.serviceSliderImage):not(.serviceSliderOverlay) {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes serviceImageZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.menuList small {
+  color: #5f6268;
+}
+
+.sliderControls {
+  gap: 4px;
+}
+
+.sliderControls button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.sliderControls button:not(:first-child):not(:last-child) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  position: relative;
+}
+
+.sliderControls button:not(:first-child):not(:last-child)::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .55);
+  transition: width .2s ease, background .2s ease;
+}
+
+.sliderControls button:not(:first-child):not(:last-child).active::before {
+  width: 28px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serviceSliderImage {
+    animation: none;
+  }
+}
+
+/* Keep the SEO landing pages readable on the soft neutral surfaces. */
+.seoHeroCopy > p {
+  color: #4f5865;
+}
+
+.seoAvailability {
+  color: #505a66;
+}
+
+.seoSectionHeading > p {
+  color: #5c6570;
+}
+
+.seoCategoryGrid small,
+.seoServiceCardBody small {
+  color: #5b626b;
+}
+
+.seoServiceCardBody em,
+.seoFooter > p {
+  color: #5a626c;
+}
+
+.seoPlanGroup > div > p {
+  color: #5c6570;
+}
+
+.seoChildBlock > span,
+.seoPlanRow small {
+  color: #5b626b;
+}

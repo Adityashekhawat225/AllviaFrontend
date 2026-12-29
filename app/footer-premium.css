@@ -1,0 +1,144 @@
+.siteFooter {
+  width: 100%;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+
+.footerTop,
+.footerBottom {
+  width: min(1230px, calc(100% - 48px));
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.footerTop {
+  grid-template-columns: minmax(220px, 1.3fr) minmax(115px, .72fr) minmax(115px, .72fr) minmax(230px, 1.2fr);
+  gap: 36px;
+}
+
+.footerTop > *,
+.footerBottom > * {
+  min-width: 0;
+}
+
+.footerBrandBlock,
+.footerNewsletter {
+  min-width: 0;
+}
+
+.footerBrandBlock > p,
+.footerNewsletter p {
+  overflow-wrap: break-word;
+}
+
+.footerLocation span {
+  min-width: 0;
+}
+
+.footerLocation b {
+  overflow-wrap: anywhere;
+}
+
+.footerBottom {
+  flex-wrap: wrap;
+}
+
+.footerBottom > div {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 1100px) {
+  .footerTop,
+  .footerBottom {
+    width: calc(100% - 36px);
+  }
+
+  .footerTop {
+    grid-template-columns: minmax(200px, 1.25fr) repeat(2, minmax(105px, .7fr)) minmax(210px, 1.1fr);
+    gap: 26px;
+  }
+}
+
+@media (max-width: 900px) {
+  .footerTop {
+    width: calc(100% - 32px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .footerBrandBlock,
+  .footerNewsletter {
+    grid-column: 1 / -1;
+  }
+
+  .footerBottom {
+    width: calc(100% - 32px);
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .footerBottom > div {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .footerTop {
+    width: calc(100% - 24px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-top: 38px;
+  }
+
+  .footerBrandBlock,
+  .footerNewsletter {
+    grid-column: auto;
+  }
+
+  .footerBottom {
+    width: calc(100% - 24px);
+  }
+
+  .footerBottom > div {
+    gap: 11px 14px;
+    justify-content: flex-start;
+  }
+
+  .footerMade {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+.footerSupportLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  color: #aeb4c9;
+  font-size: 11px;
+  line-height: 1.5;
+  transition: color .2s ease;
+}
+
+.footerSupportLink::before {
+  content: '✉';
+  color: #b8a7ff;
+  font-size: 12px;
+  margin-right: 2px;
+}
+
+.footerSupportLink b {
+  color: #fff;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.footerSupportLink:hover,
+.footerSupportLink:hover b {
+  color: #b9a7ff;
+}

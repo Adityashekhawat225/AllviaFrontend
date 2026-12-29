@@ -1,0 +1,10 @@
+.seoHeroCopy > p { color: #4f5865; }
+.seoAvailability { color: #505a66; }
+.seoSectionHeading > p { color: #5c6570; }
+.seoCategoryGrid small,
+.seoServiceCardBody small { color: #5b626b; }
+.seoServiceCardBody em,
+.seoFooter > p { color: #5a626c; }
+.seoPlanGroup > div > p { color: #5c6570; }
+.seoChildBlock > span,
+.seoPlanRow small { color: #5b626b; }

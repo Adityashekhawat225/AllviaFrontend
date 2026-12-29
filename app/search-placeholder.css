@@ -1,0 +1,86 @@
+/* Lightweight rotating search prompt; the real input remains fully accessible. */
+.premiumSearch {
+  position: relative;
+}
+
+.premiumSearch::after {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 45px;
+  right: 42px;
+  overflow: hidden;
+  color: #85878d;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  content: 'Search for AC repair';
+  transform: translateY(-50%);
+  animation: searchPromptCycle 15s ease-in-out infinite;
+}
+
+.premiumSearch input {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+
+.premiumSearch input::placeholder {
+  color: transparent;
+}
+
+/* Hide the decorative prompt as soon as the user enters a query. */
+.premiumSearch:has(input:not(:placeholder-shown))::after {
+  display: none;
+}
+
+@keyframes searchPromptCycle {
+  0%, 17% {
+    content: 'Search for AC repair';
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  20%, 22% {
+    opacity: 0;
+    transform: translateY(-72%);
+  }
+  25%, 42% {
+    content: 'Search washing machine service';
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  45%, 47% {
+    opacity: 0;
+    transform: translateY(-72%);
+  }
+  50%, 67% {
+    content: "Search women's salon at home";
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  70%, 72% {
+    opacity: 0;
+    transform: translateY(-72%);
+  }
+  75%, 92% {
+    content: 'Search home cleaning plans';
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  95%, 100% {
+    content: 'Search for AC repair';
+    opacity: 0;
+    transform: translateY(-72%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premiumSearch::after {
+    animation: none;
+    content: 'Search services, repairs, beauty...';
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}

@@ -1,0 +1,85 @@
+/* Premium, readable location control for desktop and mobile headers. */
+.addressButton {
+  flex: 0 0 235px;
+  width: 235px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 9px 11px;
+  gap: 10px;
+  border: 1px solid #e5e3df;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff 0%, #fafaf8 100%);
+  box-shadow: 0 10px 24px rgba(17, 18, 20, .08);
+}
+
+.addressButton > svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 4px;
+  box-sizing: content-box;
+  border: 1px solid #e3dbff;
+  border-radius: 50%;
+  color: #6849d2 !important;
+  background: #f6f2ff;
+}
+
+.addressButton > span:not(.mobileLocationAccount) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  gap: 3px;
+}
+
+.addressButton small {
+  line-height: 1.1;
+  letter-spacing: .1px;
+}
+
+.addressButton strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.15;
+  letter-spacing: -.1px;
+}
+
+.addressButton > i {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5e3df;
+  border-radius: 50%;
+  color: #63656a !important;
+  font-size: 13px;
+  line-height: 1;
+  font-style: normal;
+}
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .addressButton {
+    flex-basis: 205px;
+    width: 205px;
+  }
+}
+
+@media (max-width: 700px) {
+  .addressButton {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 56px;
+    padding: 9px 12px;
+  }
+
+  .addressButton > i {
+    margin-right: 42px;
+  }
+
+  .addressButton strong {
+    max-width: calc(100% - 2px);
+  }
+}

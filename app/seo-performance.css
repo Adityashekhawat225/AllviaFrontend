@@ -1,0 +1,9 @@
+/* Keep below-the-fold SEO cards in the document for indexing, but defer their
+   paint and layout work until they approach the viewport. */
+.seoSection { content-visibility: auto; contain-intrinsic-size: 360px; }
+.seoServiceCard,
+.seoCategoryGrid > *,
+.seoPlanGroup,
+.seoProcessGrid > *,
+.seoFaqGrid > *,
+.seoLocalityGrid > * { content-visibility: auto; contain-intrinsic-size: 150px; }

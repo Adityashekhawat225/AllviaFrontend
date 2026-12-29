@@ -1,0 +1,19 @@
+.deferredSectionPlaceholder {
+  min-height: var(--deferred-height, 320px);
+}
+
+.deferredSection {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}
+
+.trendingTrack {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trendingTrack,
+  .liveDot {
+    animation-play-state: paused;
+  }
+}

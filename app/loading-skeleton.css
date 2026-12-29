@@ -1,0 +1,173 @@
+.premiumSkeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #ececeb;
+  border-radius: 999px;
+}
+
+.premiumSkeleton::after,
+.adminLoadingShell .premiumSkeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, .86) 48%, transparent 73%);
+  animation: premiumSkeletonShimmer 1.45s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+
+@keyframes premiumSkeletonShimmer {
+  100% { transform: translateX(100%); }
+}
+
+.premiumLoadingPage {
+  min-height: 100svh;
+  background: #fbfbfa;
+  color: #111;
+  padding-bottom: 56px;
+}
+
+.premiumLoadingHeader {
+  min-height: 78px;
+  border-bottom: 1px solid #e8e8e6;
+  background: rgba(255, 255, 255, .94);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px clamp(20px, 5vw, 72px);
+}
+
+.premiumLoadingBrand,
+.premiumLoadingTopActions,
+.premiumLoadingSectionHeading,
+.premiumLoadingHeroCopy,
+.premiumLoadingServiceCopy {
+  display: flex;
+  align-items: center;
+}
+
+.premiumLoadingBrand { gap: 9px; flex: 0 0 auto; }
+.premiumSkeletonBrandMark { width: 34px; height: 34px; border-radius: 11px; background: #dcdcd9; }
+.premiumSkeletonBrandText { width: 100px; height: 17px; }
+.premiumSkeletonLocation { width: 145px; height: 35px; }
+.premiumSkeletonSearch { height: 42px; max-width: 520px; flex: 1; margin-left: auto; }
+.premiumSkeletonHeaderAction { width: 42px; height: 42px; border-radius: 50%; }
+.premiumSkeletonHeaderActionSmall { width: 92px; border-radius: 999px; }
+
+.premiumLoadingShell {
+  width: min(1240px, calc(100% - 40px));
+  margin: 30px auto 0;
+}
+
+.premiumLoadingHero {
+  min-height: 274px;
+  border: 1px solid #e7e7e5;
+  border-radius: 28px;
+  background: #f1f1ef;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(280px, 1.1fr);
+  gap: 34px;
+  padding: 42px 46px;
+}
+
+.premiumLoadingHeroCopy { align-items: flex-start; flex-direction: column; justify-content: center; }
+.premiumSkeletonEyebrow { width: 130px; height: 10px; margin-bottom: 18px; }
+.premiumSkeletonHeroTitle { width: min(360px, 80%); height: 30px; border-radius: 9px; background: #d9d9d6; margin-bottom: 9px; }
+.premiumSkeletonHeroTitleShort { width: min(250px, 60%); margin-bottom: 18px; }
+.premiumSkeletonHeroText { width: min(390px, 90%); height: 10px; margin-bottom: 8px; }
+.premiumSkeletonHeroTextShort { width: min(250px, 62%); margin-bottom: 22px; }
+.premiumSkeletonButton { width: 124px; height: 42px; border-radius: 13px; background: #d5d5d2; }
+.premiumSkeletonHeroVisual { min-height: 184px; border-radius: 22px; background: #dededb; align-self: stretch; }
+
+.premiumLoadingSection,
+.premiumLoadingRail { margin-top: 35px; }
+.premiumLoadingSectionHeading { justify-content: space-between; margin-bottom: 16px; }
+.premiumSkeletonHeading { width: 175px; height: 21px; border-radius: 7px; background: #dcdcd9; }
+.premiumSkeletonHeadingShort { width: 145px; }
+.premiumSkeletonTinyMeta { width: 92px; height: 10px; }
+.premiumLoadingServiceGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.premiumSkeletonServiceCard { min-height: 160px; border: 1px solid #e9e9e7; border-radius: 20px; background: #fff; padding: 11px; position: relative; }
+.premiumSkeletonServiceImage { width: 100%; height: 97px; border-radius: 14px; background: #e7e7e4; }
+.premiumSkeletonServiceCopy { align-items: flex-start; flex-direction: column; gap: 8px; padding: 13px 3px 0; }
+.premiumSkeletonLine { height: 10px; border-radius: 5px; background: #e1e1de; }
+.premiumSkeletonLineShort { width: 72%; }
+.premiumSkeletonLineMedium { width: 76%; }
+.premiumSkeletonLineTiny { width: 43%; height: 7px; }
+.premiumSkeletonArrow { width: 25px; height: 25px; border-radius: 50%; position: absolute; right: 12px; bottom: 12px; background: #dededb; }
+.premiumLoadingRail { border-top: 1px solid #e9e9e7; padding-top: 24px; }
+.premiumLoadingRailCards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; overflow: hidden; }
+.premiumSkeletonRailCard { min-width: 0; border: 1px solid #e9e9e7; border-radius: 18px; padding: 9px; background: #fff; }
+.premiumSkeletonRailImage { height: 115px; border-radius: 13px; background: #e6e6e3; margin-bottom: 12px; }
+.premiumSkeletonRailCard > div { display: flex; flex-direction: column; gap: 8px; padding: 0 4px 5px; }
+
+/* Admin loading surface */
+.adminLoadingShell { min-height: 100svh; display: flex; background: #f6f6f4; color: #111; }
+.adminLoadingSidebar { width: 242px; flex: 0 0 242px; background: #111214; padding: 28px 16px; }
+.adminLoadingBrand { display: flex; align-items: center; gap: 9px; margin: 2px 8px 30px; }
+.adminSkeletonBrandMark { width: 27px; height: 27px; border-radius: 8px; background: #4a4b4d; }
+.adminSkeletonBrandLine { width: 80px; height: 13px; background: #353638; }
+.adminSkeletonWorkspace { height: 34px; border: 1px solid #353638; border-radius: 10px; background: #1b1c1e; margin: 0 0 30px; }
+.adminSkeletonNavGroup { margin: 0 0 25px; }
+.adminSkeletonNavLabel { width: 80px; height: 8px; background: #434447; margin: 0 9px 13px; }
+.adminSkeletonNavItem { height: 37px; border-radius: 10px; background: transparent; margin: 5px 0; }
+.adminSkeletonNavItem:not(.active) { background: #191a1d; }
+.adminSkeletonNavItem.active { background: #f6f6f4; }
+.adminLoadingContent { min-width: 0; flex: 1; padding: 28px clamp(22px, 4vw, 48px); }
+.adminLoadingTopbar { min-height: 72px; border-bottom: 1px solid #dededb; display: flex; justify-content: space-between; gap: 30px; align-items: flex-start; }
+.adminLoadingTopActions { gap: 10px; align-items: center; }
+.adminSkeletonKicker { width: 104px; height: 8px; border-radius: 4px; background: #dddeda; }
+.adminSkeletonPageTitle { width: 280px; height: 29px; border-radius: 8px; background: #d9d9d6; margin-top: 15px; }
+.adminSkeletonPill { width: 125px; height: 33px; border-radius: 999px; }
+.adminSkeletonSearch { width: 190px; height: 36px; }
+.adminSkeletonAction { width: 110px; height: 36px; border-radius: 10px; }
+.adminSkeletonIntro { display: flex; justify-content: space-between; align-items: flex-end; margin: 32px 0 18px; }
+.adminSkeletonIntroLine { width: 330px; height: 10px; margin-top: 13px; }
+.adminSkeletonStats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.adminSkeletonStat { min-height: 139px; background: #fff; border: 1px solid #e3e3df; border-radius: 13px; padding: 20px 18px; }
+.adminSkeletonStatValue { width: 130px; height: 29px; border-radius: 8px; margin: 24px 0 11px; background: #d9d9d6; }
+.adminSkeletonStatMeta { width: 115px; height: 8px; }
+.adminSkeletonDashboardGrid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(260px, .8fr); gap: 14px; margin-top: 14px; }
+.adminSkeletonChart, .adminSkeletonMix { min-height: 330px; border: 1px solid #e3e3df; border-radius: 13px; background: #fff; padding: 20px; }
+.adminSkeletonPanelTitle { width: 185px; height: 21px; border-radius: 7px; background: #d9d9d6; margin-top: 13px; }
+.adminSkeletonChartArea { height: 205px; border-radius: 10px; background: repeating-linear-gradient(to bottom, #f5f5f3 0, #f5f5f3 1px, transparent 1px, transparent 50px); margin-top: 36px; position: relative; overflow: hidden; }
+.adminSkeletonChartArea::after { content: ''; position: absolute; left: 3%; right: 2%; top: 48%; height: 38%; border-top: 3px solid #d8d8d5; border-radius: 50%; transform: rotate(-7deg); opacity: .7; }
+.adminSkeletonDonut { width: 136px; height: 136px; border-radius: 50%; border: 25px solid #e4e4e1; margin: 33px auto 20px; background: #fff; }
+.adminSkeletonLegend { width: 82%; height: 9px; margin: 12px auto; }
+
+@media (max-width: 900px) {
+  .premiumLoadingHeader { gap: 10px; padding-inline: 16px; }
+  .premiumSkeletonLocation, .premiumSkeletonHeaderActionSmall { display: none; }
+  .premiumLoadingShell { width: min(100% - 24px, 680px); margin-top: 18px; }
+  .premiumLoadingHero { grid-template-columns: 1fr; padding: 28px 24px; gap: 20px; }
+  .premiumSkeletonHeroVisual { min-height: 112px; }
+  .premiumLoadingServiceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .premiumLoadingRailCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adminLoadingSidebar { width: 76px; flex-basis: 76px; padding-inline: 10px; }
+  .adminLoadingSidebar .adminSkeletonBrandLine, .adminLoadingSidebar .adminSkeletonWorkspace, .adminLoadingSidebar .adminSkeletonNavLabel { display: none; }
+  .adminLoadingSidebar .adminLoadingBrand { justify-content: center; margin-inline: 0; }
+  .adminSkeletonNavItem { width: 100%; }
+  .adminLoadingContent { padding: 20px 16px; }
+  .adminSkeletonStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adminSkeletonDashboardGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .premiumLoadingHeader { min-height: 64px; }
+  .premiumSkeletonBrandText { width: 74px; }
+  .premiumSkeletonSearch { height: 36px; }
+  .premiumSkeletonHeaderAction { width: 36px; height: 36px; }
+  .premiumLoadingHero { min-height: 340px; border-radius: 20px; padding: 24px 18px; }
+  .premiumSkeletonServiceCard { min-height: 137px; border-radius: 15px; padding: 8px; }
+  .premiumSkeletonServiceImage { height: 74px; border-radius: 10px; }
+  .premiumLoadingRailCards { grid-template-columns: repeat(2, 210px); overflow: hidden; }
+  .adminLoadingShell { display: block; }
+  .adminLoadingSidebar { display: none; }
+  .adminLoadingContent { padding: 20px 12px 30px; }
+  .adminLoadingTopbar { min-height: 96px; }
+  .adminLoadingTopActions { gap: 6px; }
+  .adminSkeletonPill, .adminSkeletonAction { width: 38px; }
+  .adminSkeletonSearch { width: 100px; }
+  .adminSkeletonPageTitle { width: 190px; }
+  .adminSkeletonIntro { align-items: flex-start; }
+  .adminSkeletonIntro .adminSkeletonPill { display: none; }
+}

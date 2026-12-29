@@ -1,0 +1,130 @@
+.legalPage {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.legalHero {
+  width: min(930px, calc(100% - 48px));
+  max-width: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 58px 24px 52px;
+  text-align: center;
+}
+
+.legalHero .legalKicker,
+.legalHero h1,
+.legalHero > p,
+.legalHero .legalMeta {
+  position: relative;
+  z-index: 1;
+}
+
+.legalHero h1 {
+  width: 100%;
+  max-width: 760px;
+  margin: 14px 0 16px;
+  font-size: clamp(48px, 5.6vw, 70px);
+  line-height: .94;
+  letter-spacing: -3.8px;
+}
+
+.legalHero > p {
+  width: min(620px, 100%);
+  max-width: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.legalMeta {
+  max-width: 100%;
+  flex-wrap: wrap;
+  margin-top: 23px;
+}
+
+.legalLayout {
+  width: min(1230px, calc(100% - 48px));
+  max-width: none;
+  box-sizing: border-box;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 56px;
+  margin: 0 auto 80px;
+}
+
+.legalAside,
+.legalContent {
+  min-width: 0;
+}
+
+.legalNotice,
+.legalSection,
+.legalContact {
+  min-width: 0;
+}
+
+.legalSection p,
+.legalNotice p {
+  overflow-wrap: break-word;
+}
+
+.legalFooter {
+  width: min(1230px, calc(100% - 48px));
+  max-width: none;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .legalHero {
+    width: calc(100% - 32px);
+    padding: 52px 16px 42px;
+  }
+
+  .legalHero h1 {
+    max-width: 680px;
+    font-size: 52px;
+    letter-spacing: -3px;
+  }
+
+  .legalLayout,
+  .legalFooter {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 520px) {
+  .legalNav {
+    height: 68px;
+    padding-inline: 14px;
+  }
+
+  .legalBrand {
+    font-size: 18px;
+  }
+
+  .legalBack {
+    font-size: 10px;
+  }
+
+  .legalHero {
+    width: calc(100% - 24px);
+    padding: 42px 12px 34px;
+  }
+
+  .legalHero h1 {
+    font-size: 42px;
+    letter-spacing: -2.5px;
+  }
+
+  .legalHero > p {
+    font-size: 12px;
+  }
+
+  .legalLayout,
+  .legalFooter {
+    width: calc(100% - 24px);
+  }
+}

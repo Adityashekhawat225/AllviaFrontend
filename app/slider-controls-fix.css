@@ -1,0 +1,138 @@
+/* Keep featured-slide controls compact so they never cover the copy on small screens. */
+.rightShowcase .sliderControls {
+  left: auto;
+  right: 12px;
+  bottom: 10px;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 4px 6px;
+  border: 1px solid #ffffff35;
+  border-radius: 999px;
+  background: #111b;
+  backdrop-filter: blur(10px);
+}
+
+.rightShowcase .sliderControls > button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border: 1px solid #ffffff66;
+  font-size: 14px;
+}
+
+.rightShowcase .sliderControls > button:not(:first-child):not(:last-child) {
+  width: 20px;
+  min-width: 20px;
+  height: 30px;
+  min-height: 30px;
+  border: 0;
+  background: transparent;
+}
+
+.rightShowcase .sliderControls > button:not(:first-child):not(:last-child)::before {
+  width: 7px;
+  height: 7px;
+  background: #ffffff8c;
+}
+
+.rightShowcase .sliderControls > button:not(:first-child):not(:last-child).active::before {
+  width: 18px;
+  background: #fff;
+}
+
+@media (max-width: 900px) {
+  .rightShowcase .sliderControls {
+    right: 10px;
+    bottom: 9px;
+    gap: 2px;
+    padding: 3px 5px;
+  }
+
+  .rightShowcase .sliderControls > button {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child) {
+    width: 17px;
+    min-width: 17px;
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child).active::before {
+    width: 15px;
+  }
+}
+
+/* Final guard against legacy/global slider rules expanding the control bar. */
+.rightShowcase .sliderControls {
+  position: absolute !important;
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  top: auto !important;
+  bottom: 10px !important;
+  left: auto !important;
+  right: 12px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  width: max-content !important;
+  max-width: calc(100% - 20px) !important;
+  overflow: hidden !important;
+}
+
+.rightShowcase .sliderControls > button {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+}
+
+.rightShowcase .sliderControls > button:not(:first-child):not(:last-child) {
+  flex: 0 0 17px !important;
+  width: 17px !important;
+  min-width: 17px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  background: transparent !important;
+}
+
+@media (max-width: 900px) {
+  .rightShowcase .sliderControls {
+    top: auto !important;
+    bottom: 9px !important;
+    left: auto !important;
+    right: 10px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+
+  .rightShowcase .sliderControls > button {
+    flex-basis: 26px !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child) {
+    flex-basis: 16px !important;
+    width: 16px !important;
+    min-width: 16px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
+  }
+}

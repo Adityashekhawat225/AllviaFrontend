@@ -1,0 +1,93 @@
+.carPoolingSection {
+  width: min(1230px, calc(100% - 36px));
+  margin: 28px auto 70px;
+}
+
+.carPoolingHero {
+  min-height: 315px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  padding: 32px;
+  border: 1px solid #1c1d20;
+  border-radius: 24px;
+  color: #fff;
+  background-image: linear-gradient(90deg, #111214f7 0%, #111214e7 34%, #111214a8 60%, #11121420 100%), url('/services/optimized/driver-hire-rajasthani.webp');
+  background-size: cover;
+  background-position: center 42%;
+  box-shadow: 0 22px 48px #11111120, inset 0 1px #ffffff18;
+}
+
+.carPoolingHero::after {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border: 1px solid #ffffff17;
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.carPoolingHeroCopy,
+.carPoolingHeroBadge { position: relative; z-index: 1; }
+.carPoolingHeroCopy { max-width: 470px; }
+.carPoolingHeroCopy h2 { margin: 12px 0 13px; font-size: 42px; line-height: .94; letter-spacing: -2.5px; text-shadow: 0 3px 20px #0008; }
+.carPoolingHeroCopy h2 i { font-family: 'Playfair Display', serif; font-weight: 600; }
+.carPoolingHeroCopy p { max-width: 360px; margin: 0; color: #d1d1d3; font-size: 12px; line-height: 1.5; }
+.carPoolingHeroCopy button { margin-top: 20px; display: inline-flex; align-items: center; gap: 18px; padding: 13px 17px; border-radius: 9px; background: #fff; color: #111; font-size: 12px; box-shadow: 0 10px 22px #0004; transition: transform .2s ease, box-shadow .2s ease; }
+.carPoolingHeroCopy button:hover { transform: translateY(-2px); box-shadow: 0 14px 27px #0005; }
+
+.carPoolingRouteStrip { display: flex; align-items: center; gap: 10px; width: fit-content; margin-top: 18px; padding: 9px 11px; border: 1px solid #ffffff2d; border-radius: 12px; background: #ffffff10; color: #fff; backdrop-filter: blur(10px); }
+.carPoolingRouteStrip span { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; }
+.carPoolingRouteStrip b { color: #b9b9bc; font-size: 13px; }
+.carPoolingRouteStrip small { padding-left: 8px; border-left: 1px solid #ffffff2d; color: #c1c1c4; font-size: 8px; }
+
+.carPoolingHeroBadge { align-self: flex-end; min-width: 190px; min-height: 118px; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px; border: 1px solid #ffffff58; border-radius: 16px; background: #11111152; box-shadow: 0 17px 35px #0006, inset 0 1px #fff2; backdrop-filter: blur(10px); }
+.carPoolingHeroBadge > svg { margin-bottom: 10px; color: #fff; }
+.carPoolingHeroBadge span { color: #e0e0e2; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
+.carPoolingHeroBadge b { margin-top: 4px; font-size: 30px; line-height: 1; }
+.carPoolingHeroBadge small { margin-top: 5px; color: #d1d1d3; font-size: 9px; }
+
+.carPoolingPlans { margin-top: 18px; padding: 26px; border: 1px solid #e6e5e1; border-radius: 24px; background: linear-gradient(145deg, #fafaf8 0%, #f3f3f0 100%); box-shadow: 0 16px 38px #1112140f; }
+.carPoolingPlansGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.carPoolPlanCard .driverPlanIcon { color: #111; }
+
+@media (max-width: 1000px) { .carPoolingPlansGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .carPoolingSection { width: calc(100% - 24px); margin: 22px auto 48px; }
+  .carPoolingHero { min-height: 390px; align-items: flex-start; padding: 24px 20px; background-position: 64% 30%; }
+  .carPoolingHeroCopy { max-width: 82%; }
+  .carPoolingHeroCopy h2 { font-size: 35px; }
+  .carPoolingHeroCopy p { font-size: 11px; }
+  .carPoolingRouteStrip { flex-wrap: wrap; max-width: 245px; }
+  .carPoolingRouteStrip small { width: 100%; padding: 5px 0 0; border-left: 0; border-top: 1px solid #ffffff2d; }
+  .carPoolingHeroBadge { min-width: 145px; position: absolute; right: 18px; bottom: 18px; }
+  .carPoolingPlans { padding: 18px 13px; border-radius: 18px; }
+  .carPoolingPlansGrid { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+
+@media (max-width: 430px) { .carPoolingPlansGrid { grid-template-columns: 1fr; } }
+
+.carPoolingTripForm { margin: 0 22px 18px; padding: 16px; border: 1px solid #e7e4de; border-radius: 16px; background: linear-gradient(145deg, #fcfcfb, #f4f3f0); }
+.carPoolingTripHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.carPoolingTripHeading h3 { margin: 5px 0 0; color: #111214; font-size: 17px; letter-spacing: -.5px; }
+.carPoolingTripHeading small { color: #81838a; font-size: 10px; }
+.carPoolingTripFields { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 110px; align-items: end; gap: 9px; }
+.carPoolingTripFields label { display: flex; flex-direction: column; gap: 5px; color: #5f6268; font-size: 9px; font-weight: 700; }
+.carPoolingTripFields input,
+.carPoolingTripFields select { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid #dcdad4; border-radius: 9px; background: #fff; color: #151618; font: inherit; font-size: 11px; outline: none; }
+.carPoolingTripFields input:focus,
+.carPoolingTripFields select:focus { border-color: #111214; box-shadow: 0 0 0 3px #1112140c; }
+.carPoolingSwap { width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 2px; border: 1px solid #dcdad4; border-radius: 50%; background: #111214; color: #fff; font-size: 16px; transition: transform .2s ease; }
+.carPoolingSwap:hover { transform: rotate(180deg); }
+.carPoolingTripError { margin: 9px 0 0; color: #b22828; font-size: 10px; }
+
+@media (max-width: 700px) {
+  .carPoolingTripForm { margin: 0 12px 14px; padding: 13px; }
+  .carPoolingTripHeading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .carPoolingTripFields { grid-template-columns: 1fr 34px 1fr; }
+  .carPoolingTripFields label:last-child { grid-column: 1 / -1; }
+  .carPoolingSwap { align-self: end; }
+}

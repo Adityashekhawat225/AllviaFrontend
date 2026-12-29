@@ -1,0 +1,205 @@
+.locationPickerBackdrop {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(17, 17, 17, .58);
+  backdrop-filter: blur(12px);
+}
+
+.locationPicker {
+  width: min(570px, calc(100vw - 32px));
+  min-height: 0;
+  max-height: min(560px, calc(100dvh - 32px));
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 22px;
+  background: #fbfbfa;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .28), 0 2px 0 rgba(255, 255, 255, .8) inset;
+}
+
+.locationClose,
+.locationClear,
+.locationBack,
+.locationTarget {
+  display: grid;
+  place-items: center;
+}
+
+.locationClose {
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #dededb;
+  border-radius: 50%;
+  background: #fff;
+  color: #171719;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, .12);
+}
+
+.locationClose svg,
+.locationClear svg,
+.locationBack svg,
+.locationTarget svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.locationClose svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.locationGoogleSearchRow {
+  height: 48px;
+  margin: 12px 12px 10px;
+  padding: 0 48px 0 10px;
+  border: 1px solid #dededb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(17, 17, 17, .06);
+}
+
+.locationBack {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #171719;
+}
+
+.locationBack:hover {
+  background: #f2f2ef;
+}
+
+.locationGoogleSearchRow input {
+  font-size: 13px;
+}
+
+.locationClear {
+  width: 27px;
+  height: 27px;
+  border: 1px solid #e4e4e0;
+  border-radius: 50%;
+  background: #f8f8f6;
+  color: #6d6f75;
+}
+
+.locationClear svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+.locationUseCurrent,
+.useCurrent {
+  height: 48px;
+  width: calc(100% - 24px);
+  margin: 0 12px;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #e4e3df;
+  border-radius: 12px;
+  background: #fff;
+  color: #171719;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, .07);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.useCurrent:hover:not(:disabled) {
+  background: #faf9f6;
+  border-color: #cfcac2;
+  transform: translateY(-1px);
+}
+
+.useCurrent span.locationTarget {
+  width: 22px;
+  height: 22px;
+  color: #8d67ff;
+  font-size: 0;
+}
+
+.locationTarget svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+
+.locationPickerDivider {
+  margin: 10px 12px 0;
+  background: #e7e7e3;
+}
+
+.locationSearchHint {
+  padding: 16px 14px 18px;
+  color: #85878d;
+  font-size: 11px;
+}
+
+.locationNoResults {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 14px 18px;
+  color: #85878d;
+  font-size: 11px;
+}
+
+.locationNoResults b {
+  color: #262628;
+  font-size: 12px;
+}
+
+.locationGoogleAttribution {
+  padding: 14px 12px 12px;
+  border-radius: 0 0 22px 22px;
+  background: #fff;
+}
+
+@media (max-width: 700px) {
+  .locationPickerBackdrop {
+    place-items: center;
+    padding: 12px;
+  }
+
+  .locationPicker {
+    width: min(100%, 570px);
+    max-height: min(620px, calc(100dvh - 24px));
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 430px) {
+  .locationPickerBackdrop {
+    padding: 8px;
+  }
+
+  .locationPicker {
+    border-radius: 18px;
+  }
+
+  .locationGoogleSearchRow {
+    margin: 10px 10px 9px;
+    padding-right: 44px;
+  }
+
+  .useCurrent {
+    width: calc(100% - 20px);
+    margin-inline: 10px;
+  }
+
+  .locationPickerDivider {
+    margin-inline: 10px;
+  }
+
+  .locationGoogleAttribution {
+    border-radius: 0 0 18px 18px;
+  }
+}
