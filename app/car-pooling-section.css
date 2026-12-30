@@ -15,9 +15,9 @@
   border: 1px solid #1c1d20;
   border-radius: 24px;
   color: #fff;
-  background-image: linear-gradient(90deg, #111214f7 0%, #111214e7 34%, #111214a8 60%, #11121420 100%), url('/services/optimized/driver-hire-rajasthani.webp');
+  background-image: linear-gradient(90deg, #111214f7 0%, #111214e7 34%, #1112149a 60%, #11121412 100%), url('/services/optimized/car-pooling-hero-v2.png');
   background-size: cover;
-  background-position: center 42%;
+  background-position: center 24%;
   box-shadow: 0 22px 48px #11111120, inset 0 1px #ffffff18;
 }
 
@@ -57,7 +57,7 @@
 @media (max-width: 1000px) { .carPoolingPlansGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .carPoolingSection { width: calc(100% - 24px); margin: 22px auto 48px; }
-  .carPoolingHero { min-height: 390px; align-items: flex-start; padding: 24px 20px; background-position: 64% 30%; }
+  .carPoolingHero { min-height: 390px; align-items: flex-start; padding: 24px 20px; background-position: center center; }
   .carPoolingHeroCopy { max-width: 82%; }
   .carPoolingHeroCopy h2 { font-size: 35px; }
   .carPoolingHeroCopy p { font-size: 11px; }

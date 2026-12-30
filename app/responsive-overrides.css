@@ -10,12 +10,19 @@ body {
 }
 
 .premiumHeader {
-  position: sticky !important;
+  position: fixed !important;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 90;
   background: rgba(255, 255, 255, .96);
   box-shadow: 0 8px 24px rgba(17, 18, 20, .06);
   backdrop-filter: blur(12px);
+}
+
+.premiumApp {
+  padding-top: 82px;
 }
 
 .premiumSearch {
@@ -475,6 +482,7 @@ textarea {
 
 @media (max-width: 700px) {
   .premiumApp {
+    padding-top: 177px;
     padding-bottom: 96px;
   }
 

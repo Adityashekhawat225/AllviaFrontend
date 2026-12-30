@@ -3,7 +3,7 @@
 body{background:#fff;color:var(--mono-ink)}
 .premiumApp{background:#fff;color:var(--mono-ink)}
 .premiumHeader{height:78px;padding:0 max(5%,calc((100% - 1230px)/2));gap:22px;background:#fff;border-bottom:1px solid var(--mono-line)}
-.premiumBrand{color:var(--mono-ink)}
+.premiumBrand{color:var(--mono-ink);text-decoration:none}
 .premiumBrand>b{background:var(--mono-ink);color:#fff;border-radius:9px}
 .premiumBrand span span{color:var(--mono-ink)}
 .addressButton svg{color:var(--mono-ink)}

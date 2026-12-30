@@ -16,16 +16,6 @@ export function formatLocationLabel(location: Pick<ResolvedLocation, 'area' | 'c
   return [location.area, location.city, stateLine, location.country].filter(Boolean).join(' - ');
 }
 
-function fromComponents(components: Array<{ long_name?: string; types?: string[] }>, fallback: string, lat: number, lon: number): ResolvedLocation {
-  const find = (...types: string[]) => components.find(component => types.some(type => component.types?.includes(type)))?.long_name || '';
-  const state = find('administrative_area_level_1') || 'Rajasthan';
-  const city = find('locality', 'postal_town', 'administrative_area_level_2') || 'Your city';
-  const area = find('sublocality_level_1', 'sublocality', 'neighborhood', 'route', 'administrative_area_level_2') || fallback;
-  const pincode = find('postal_code');
-  const country = find('country') || 'India';
-  return { state, city, area, pincode, country, label: formatLocationLabel({area, city, state, pincode, country}), lat, lon };
-}
-
 export async function reverseGeocode(lat: number, lon: number): Promise<ResolvedLocation> {
   try {
     const response = await fetch(`${API_URL}/api/location/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
@@ -34,7 +24,7 @@ export async function reverseGeocode(lat: number, lon: number): Promise<Resolved
       if (payload.location?.city && payload.location.area) return { ...payload.location, lat, lon };
     }
   } catch {
-    // The public fallback keeps location detection useful while the Google key is being configured.
+    // The direct fallback keeps location detection useful if the backend is unavailable.
   }
 
   const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1`);
@@ -47,8 +37,4 @@ export async function reverseGeocode(lat: number, lon: number): Promise<Resolved
   const pincode = address.postcode || '';
   const country = address.country || 'India';
   return { state, city, area, pincode, country, label: formatLocationLabel({area, city, state, pincode, country}), lat, lon };
-}
-
-export function locationFromGoogleComponents(components: Array<{ long_name?: string; types?: string[] }>, formattedAddress: string, lat: number, lon: number) {
-  return fromComponents(components, formattedAddress.split(',')[0] || 'Current location', lat, lon);
 }
