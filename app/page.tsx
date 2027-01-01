@@ -25,6 +25,7 @@ import './loading-skeleton.css';
 import './washing-machine-section.css';
 import './car-pooling-section.css';
 import './service-area.css';
+import './mobile-showcase-flow.css';
 import Link from 'next/link';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import AppOverlays from './AppOverlays';
@@ -49,7 +50,17 @@ type ServicePlanSearchResult = { service: ServiceCatalogItem; subService: SubSer
 type DriverPlanOffer = ServicePlanSearchResult;
 type ServiceAddress = { line1: string; area: string; city: string; state?: string; pincode: string; source: 'current' | 'manual'; latitude?: number; longitude?: number; accuracy?: number };
 const orderItemsPayload = (items: CartItem[]) => items.map(item => ({ ...item, amount: item.price, subService: item.subServiceId || item.subService, childService: item.childServiceId || item.childService }));
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+const CONFIGURED_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim();
+const DEFAULT_API_URL = process.env.NODE_ENV === 'development' ? 'http://localhost:4015' : 'https://api.allvia.in';
+function getApiUrl() {
+  const configured = (CONFIGURED_API_URL || '').replace(/\/+$/, '');
+  if (typeof window !== 'undefined') {
+    const isLocalPage = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+    const pointsToLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1|::1)(?::\d+)?$/i.test(configured);
+    if (!isLocalPage && pointsToLocalhost) return 'https://api.allvia.in';
+  }
+  return configured || DEFAULT_API_URL;
+}
 
 function visitorId() {
   if (typeof window === 'undefined') return 'server';
@@ -64,7 +75,7 @@ function visitorId() {
 function trackEvent(type: 'page_view' | 'service_click' | 'search' | 'booking_started' | 'booking_success' | 'view_all_services', service?: string) {
   if (typeof window === 'undefined') return;
   const send = () => {
-    void fetch(API_URL + '/api/analytics/events', {
+    void fetch(getApiUrl() + '/api/analytics/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, visitorId: visitorId(), path: window.location.pathname, service }),
@@ -254,7 +265,7 @@ function BookingModal({ selection, area, city, onClose }: { selection: BookingSe
     setMessage('');
     const amount = Number(selection.price.replace(/[^0-9]/g, '')) || 0;
     try {
-      const response = await fetch(`${API_URL}/api/bookings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name, phone, service: selection.service, area, city, scheduledAt: scheduledAt || new Date().toISOString(), amount }) });
+      const response = await fetch(`${getApiUrl()}/api/bookings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name, phone, service: selection.service, area, city, scheduledAt: scheduledAt || new Date().toISOString(), amount }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || 'Booking could not be created');
       trackEvent('booking_success', selection.service);
@@ -287,17 +298,20 @@ function localDateValue(reference = new Date()) {
 
 function availableBookingSlots(dateValue: string, now = new Date()) {
   if (!dateValue || dateValue !== localDateValue(now)) return bookingSlots;
-  const currentHour = now.getHours();
-  return bookingSlots.filter(slot => Number(slot.start.slice(0, 2)) >= currentHour);
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  return bookingSlots.filter(slot => {
+    const [hours, minutes] = slot.start.split(':').map(Number);
+    return hours * 60 + minutes >= currentMinutes;
+  });
 }
 
-function CheckoutAddressSelector({ area, city, onChange }: { area: string; city: string; onChange: (address: ServiceAddress) => void }) {
+function CheckoutAddressSelector({ area, city, defaultState = 'Rajasthan', defaultPincode = '', onChange }: { area: string; city: string; defaultState?: string; defaultPincode?: string; onChange: (address: ServiceAddress) => void }) {
   const [mode, setMode] = useState<'current' | 'manual'>('current');
   const [line1, setLine1] = useState('');
   const [addressArea, setAddressArea] = useState(area);
   const [addressCity, setAddressCity] = useState(city);
-  const [addressState, setAddressState] = useState('Rajasthan');
-  const [pincode, setPincode] = useState('');
+  const [addressState, setAddressState] = useState(defaultState || 'Rajasthan');
+  const [pincode, setPincode] = useState(defaultPincode);
   const [coordinates, setCoordinates] = useState<{ latitude?: number; longitude?: number; accuracy?: number }>({});
   const [detecting, setDetecting] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
@@ -307,8 +321,10 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
     if (mode === 'current') {
       setAddressArea(area);
       setAddressCity(city);
+      setAddressState(defaultState || 'Rajasthan');
+      if (!/^[1-9][0-9]{5}$/.test(pincode) && /^[1-9][0-9]{5}$/.test(defaultPincode)) setPincode(defaultPincode);
     }
-  }, [area, city, mode]);
+  }, [area, city, defaultPincode, defaultState, mode, pincode]);
 
   useEffect(() => {
     onChange({ line1: line1.trim(), area: addressArea.trim(), city: addressCity.trim(), state: addressState.trim(), pincode: pincode.trim(), source: mode, ...coordinates });
@@ -316,6 +332,10 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
 
   const detectCurrent = () => {
     setMode('current');
+    setAddressArea(area);
+    setAddressCity(city);
+    setAddressState(defaultState || 'Rajasthan');
+    if (/^[1-9][0-9]{5}$/.test(defaultPincode)) setPincode(defaultPincode);
     setDetecting(true);
     setMessage('Finding your exact address...');
     if (!navigator.geolocation) {
@@ -333,7 +353,7 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
         const detectedArea = address.suburb || address.neighbourhood || address.city_district || address.road || area;
         const detectedCity = address.city || address.town || address.village || address.state_district || city;
         const detectedLine = [address.house_number, address.road, address.neighbourhood].filter(Boolean).join(', ') || data.display_name?.split(',').slice(0, 2).join(', ') || 'Current location';
-        const detectedPincode = (address.postcode || '').match(/\d{6}/)?.[0] || '';
+        const detectedPincode = (address.postcode || '').match(/\d{6}/)?.[0] || defaultPincode;
         setLine1(detectedLine);
         setAddressArea(detectedArea);
         setAddressCity(detectedCity);
@@ -343,6 +363,7 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
         setMessage(detectedPincode ? 'Current location detected.' : 'Location detected. Please enter your 6-digit pincode.');
       } catch {
         setLine1(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+        if (/^[1-9][0-9]{5}$/.test(defaultPincode)) setPincode(defaultPincode);
         setCoordinates({ latitude, longitude });
         setMessage('GPS found, but address details were unavailable. Please complete the address and pincode.');
       } finally {
@@ -355,7 +376,7 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
   };
 
   const pinManualAddress = async () => {
-    if (line1.trim().length < 5 || addressArea.trim().length < 2 || addressCity.trim().length < 2 || !/^[1-9][0-9]{5}$/.test(pincode.trim())) {
+    if (line1.trim().length < 1 || addressArea.trim().length < 2 || addressCity.trim().length < 2 || !/^[1-9][0-9]{5}$/.test(pincode.trim())) {
       setMessage('Enter the full address, city and valid 6-digit pincode first.');
       return;
     }
@@ -374,7 +395,7 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
       setMessage('Address pinned on the map.');
     } catch {
       setCoordinates({});
-      setMessage('Address was not found on the map. You can still confirm with the full address and pincode.');
+      setMessage('Address saved. Map pin is unavailable, so the typed address will be used.');
     } finally {
       setGeocoding(false);
     }
@@ -384,9 +405,9 @@ function CheckoutAddressSelector({ area, city, onChange }: { area: string; city:
     <div className="checkoutAddressHeading"><span>Service address</span><small>Where should we send the professional?</small></div>
     <div className="checkoutAddressChoices" role="group" aria-label="Choose service address">
       <button type="button" className={`checkoutAddressChoice ${mode === 'current' ? 'active' : ''}`} onClick={detectCurrent} disabled={detecting}><Icon name="pin" size={17} /><span><b>Current location</b><small>{detecting ? 'Detecting...' : 'Use GPS and pincode'}</small></span></button>
-      <button type="button" className={`checkoutAddressChoice ${mode === 'manual' ? 'active' : ''}`} onClick={() => { setMode('manual'); setAddressState('Rajasthan'); setCoordinates({}); setMessage(''); }}><Icon name="home" size={17} /><span><b>Another address</b><small>Enter address manually</small></span></button>
+      <button type="button" className={`checkoutAddressChoice ${mode === 'manual' ? 'active' : ''}`} onClick={() => { setMode('manual'); setLine1(''); setPincode(''); setAddressState('Rajasthan'); setCoordinates({}); setMessage(''); }}><Icon name="home" size={17} /><span><b>Another address</b><small>Enter address manually</small></span></button>
     </div>
-    {mode === 'current' ? <div className="checkoutDetectedAddress"><Icon name="pin" size={16} /><span><b>{line1 || 'Tap current location to detect your address'}</b><small>{addressArea}, {addressCity} · {pincode || '6-digit pincode required'}</small></span><button type="button" onClick={detectCurrent} disabled={detecting}>{detecting ? '...' : 'Refresh'}</button></div> : <div className="checkoutManualAddress"><label>House no., street and landmark<input value={line1} onChange={event => { setLine1(event.target.value); setCoordinates({}); }} required minLength={5} placeholder="Flat / house, street, landmark" /></label><div className="checkoutAddressGrid"><label>Area / locality<input value={addressArea} onChange={event => { setAddressArea(event.target.value); setCoordinates({}); }} required minLength={2} placeholder="Area or locality" /></label><label>City<input value={addressCity} onChange={event => { setAddressCity(event.target.value); setCoordinates({}); }} required minLength={2} placeholder="City" /></label><label>Pincode<input value={pincode} onChange={event => { setPincode(event.target.value.replace(/\D/g, '').slice(0, 6)); setCoordinates({}); }} required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} placeholder="6-digit pincode" /></label></div><button type="button" className="checkoutLocateManual" onClick={pinManualAddress} disabled={geocoding}><Icon name="pin" size={15} />{geocoding ? 'Finding on map...' : 'Pin this address on map'}</button></div>}
+    {mode === 'current' ? <><div className="checkoutDetectedAddress"><Icon name="pin" size={16} /><span><b>{line1 || 'Tap current location to detect your address'}</b><small>{addressArea}, {addressCity} · {pincode || '6-digit pincode required'}</small></span><button type="button" onClick={detectCurrent} disabled={detecting}>{detecting ? '...' : 'Refresh'}</button></div>{!/^[1-9][0-9]{5}$/.test(pincode) && <label className="checkoutCurrentPincode">Confirm pincode<input value={pincode} onChange={event => { setPincode(event.target.value.replace(/\D/g, '').slice(0, 6)); setCoordinates({}); }} required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} placeholder="Enter your 6-digit pincode" /></label>}</> : <div className="checkoutManualAddress"><label>House no., street and landmark<input value={line1} onChange={event => { setLine1(event.target.value); setCoordinates({}); }} required minLength={1} placeholder="Flat / house, street, landmark" /></label><div className="checkoutAddressGrid"><label>Area / locality<input value={addressArea} onChange={event => { setAddressArea(event.target.value); setCoordinates({}); }} required minLength={2} placeholder="Area or locality" /></label><label>City<input value={addressCity} onChange={event => { setAddressCity(event.target.value); setCoordinates({}); }} required minLength={2} placeholder="City" /></label><label>Pincode<input value={pincode} onChange={event => { setPincode(event.target.value.replace(/\D/g, '').slice(0, 6)); setCoordinates({}); }} required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} placeholder="6-digit pincode" /></label></div><button type="button" className="checkoutLocateManual" onClick={pinManualAddress} disabled={geocoding}><Icon name="pin" size={15} />{geocoding ? 'Finding on map...' : 'Pin this address on map'}</button></div>}
     {message && <p className={`checkoutAddressMessage ${message.startsWith('Please') || message.includes('unavailable') || message.includes('not found') ? 'error' : ''}`}>{message}</p>}
   </section>;
 }
@@ -414,7 +435,7 @@ function GridTimeSlotCheckoutModal({ items, area, city, onClose, onSuccess }: { 
     setStatus('saving'); setMessage('');
     try {
       const scheduledAt = new Date(`${scheduledDate}T${selectedSlot.start}:00`).toISOString();
-      const response = await fetch(`${API_URL}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name.trim(), phone: phone.trim(), area, city, scheduledDate, timeSlot: selectedSlot.value, slotStart: selectedSlot.start, slotEnd: selectedSlot.end, scheduledAt, amount: total, service: items.map(item => item.service).filter((value, index, values) => values.indexOf(value) === index).join(', '), items: orderItemsPayload(items) }) });
+      const response = await fetch(`${getApiUrl()}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name.trim(), phone: phone.trim(), area, city, scheduledDate, timeSlot: selectedSlot.value, slotStart: selectedSlot.start, slotEnd: selectedSlot.end, scheduledAt, amount: total, service: items.map(item => item.service).filter((value, index, values) => values.indexOf(value) === index).join(', '), items: orderItemsPayload(items) }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || 'Order could not be confirmed');
       window.localStorage.setItem('myapp-customer', JSON.stringify({ name: name.trim(), phone: phone.trim() }));
@@ -425,18 +446,22 @@ function GridTimeSlotCheckoutModal({ items, area, city, onClose, onSuccess }: { 
   return <div className="bookingBackdrop" role="dialog" aria-modal="true" aria-label="Confirm your order"><section className="bookingModal checkoutModal"><button className="bookingClose" onClick={onClose} aria-label="Close">×</button>{status === 'success' ? <div className="bookingSuccess"><span><Icon name="check" size={24} /></span><small>ORDER CONFIRMED</small><h2>You're all set.</h2><p>{message}</p><button onClick={onClose}>Back to services <Icon name="arrow" size={15} /></button></div> : <><span className="bookingKicker">QUICK LOGIN TO CONFIRM</span><h2>Almost there.</h2><p className="bookingIntro">Enter your name and correct phone number. Then choose a one-hour slot from 7 AM to 9 PM.</p><div className="checkoutSummary"><span>{items.length} plan{items.length > 1 ? 's' : ''} selected</span><b>{formatPrice(total)}</b></div><form onSubmit={submit}><label>Full name<input value={name} onChange={event => setName(event.target.value)} minLength={2} required placeholder="Enter your name" autoComplete="name" /></label><label>Phone number<input value={phone} onChange={event => setPhone(event.target.value)} required inputMode="tel" pattern="[+]?[0-9 -]{10,15}" placeholder="Correct 10 digit number" autoComplete="tel" /></label><label>Service date<input value={scheduledDate} onChange={event => setScheduledDate(event.target.value)} type="date" min={localDateValue()} required /></label><div className="timeSlotField"><div className="timeSlotHeading"><span>Choose a 1-hour slot</span><small>7:00 AM – 9:00 PM</small></div><div className="timeSlotGrid" role="group" aria-label="Available one-hour time slots">{bookingSlots.map(slot => <button type="button" key={slot.value} className={timeSlot === slot.value ? 'selected' : ''} aria-pressed={timeSlot === slot.value} onClick={() => setTimeSlot(slot.value)}>{slot.label}</button>)}</div></div><div className="checkoutLocation"><Icon name="pin" size={16} /><span>Booking at <b>{area}, {city}</b></span></div>{status === 'error' && <div className="bookingError">{message}</div>}<button className="bookingSubmit" disabled={status === 'saving'}>{status === 'saving' ? 'Confirming order...' : <>Confirm order <Icon name="arrow" size={16} /></>}</button></form><small className="bookingNote">No signup and no payment now. We will confirm availability for your selected date and slot.</small></>}</section></div>;
 }
 
-function TimeSlotCheckoutModal({ items, area, city, serviceArea, onClose, onSuccess }: { items: CartItem[]; area: string; city: string; serviceArea: ServiceAreaConfig; onClose: () => void; onSuccess: (orderId: string) => void }) {
+function TimeSlotCheckoutModal({ items, area, city, locationState, locationPincode, serviceArea, onClose, onSuccess }: { items: CartItem[]; area: string; city: string; locationState: string; locationPincode: string; serviceArea: ServiceAreaConfig; onClose: () => void; onSuccess: (orderId: string) => void }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [scheduledDate, setScheduledDate] = useState('');
   const [timeSlot, setTimeSlot] = useState('');
+  const [now, setNow] = useState(() => new Date());
   const [serviceAddress, setServiceAddress] = useState<ServiceAddress | null>(null);
   const [status, setStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const selectedSlot = bookingSlots.find(slot => slot.value === timeSlot);
-  const addressIsComplete = Boolean(serviceAddress && serviceAddress.line1.length >= 5 && serviceAddress.area.length >= 2 && serviceAddress.city.length >= 2 && /^[1-9][0-9]{5}$/.test(serviceAddress.pincode));
+  const availableSlots = availableBookingSlots(scheduledDate, now);
+  const selectedSlot = availableSlots.find(slot => slot.value === timeSlot);
+  const addressIsComplete = Boolean(serviceAddress && serviceAddress.line1.length >= 1 && serviceAddress.area.length >= 2 && serviceAddress.city.length >= 2 && /^[1-9][0-9]{5}$/.test(serviceAddress.pincode));
   const locationUnavailable = Boolean(addressIsComplete && serviceAddress && !isJaipurServiceLocation({ state: serviceAddress.state, city: serviceAddress.city, pincode: serviceAddress.pincode }, serviceArea));
+  useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => { if (timeSlot && !selectedSlot) setTimeSlot(''); }, [timeSlot, selectedSlot]);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (name.trim().length < 2) { setStatus('error'); setMessage('Please enter your full name.'); return; }
@@ -444,20 +469,24 @@ function TimeSlotCheckoutModal({ items, area, city, serviceArea, onClose, onSucc
     if (!scheduledDate) { setStatus('error'); setMessage('Please choose a service date.'); return; }
     if (scheduledDate < localDateValue()) { setStatus('error'); setMessage('Please choose today or a future date.'); return; }
     if (!selectedSlot) { setStatus('error'); setMessage('Please choose a one-hour time slot.'); return; }
-    if (!serviceAddress || serviceAddress.line1.length < 5 || serviceAddress.area.length < 2 || serviceAddress.city.length < 2 || !/^[1-9][0-9]{5}$/.test(serviceAddress.pincode)) { setStatus('error'); setMessage('Please select an address and enter a valid 6-digit pincode.'); return; }
+    if (!serviceAddress || serviceAddress.line1.length < 1 || serviceAddress.area.length < 2 || serviceAddress.city.length < 2 || !/^[1-9][0-9]{5}$/.test(serviceAddress.pincode)) { setStatus('error'); setMessage('Please enter the address, city and valid 6-digit pincode.'); return; }
     if (!isJaipurServiceLocation({ state: serviceAddress.state, city: serviceAddress.city, pincode: serviceAddress.pincode }, serviceArea)) { setStatus('error'); setMessage(serviceAreaMessage(serviceArea)); return; }
     setStatus('saving'); setMessage('');
     try {
       const scheduledAt = new Date(`${scheduledDate}T${selectedSlot.start}:00`).toISOString();
-      const response = await fetch(`${API_URL}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name.trim(), phone: phone.trim(), area: serviceAddress.area, city: serviceAddress.city, serviceAddress, scheduledDate, timeSlot: selectedSlot.value, slotStart: selectedSlot.start, slotEnd: selectedSlot.end, scheduledAt, amount: total, service: items.map(item => item.service).filter((value, index, values) => values.indexOf(value) === index).join(', '), items: orderItemsPayload(items) }) });
+      const response = await fetch(`${getApiUrl()}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name.trim(), phone: phone.trim(), area: serviceAddress.area, city: serviceAddress.city, serviceAddress, scheduledDate, timeSlot: selectedSlot.value, slotStart: selectedSlot.start, slotEnd: selectedSlot.end, scheduledAt, amount: total, service: items.map(item => item.service).filter((value, index, values) => values.indexOf(value) === index).join(', '), items: orderItemsPayload(items) }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || 'Order could not be confirmed');
       window.localStorage.setItem('myapp-customer', JSON.stringify({ name: name.trim(), phone: phone.trim() }));
       items.forEach(item => trackEvent('booking_success', item.service));
       setStatus('success'); setMessage(`Order ${payload.order?.id || ''} confirmed for ${scheduledDate} · ${selectedSlot.label}. Our team will call you shortly.`); onSuccess(payload.order?.id || '');
-    } catch (error) { setStatus('error'); setMessage(error instanceof Error ? error.message : 'Order could not be confirmed'); }
+    } catch (error) {
+      setStatus('error');
+      const rawMessage = error instanceof Error ? error.message : '';
+      setMessage(rawMessage === 'Failed to fetch' || rawMessage === 'Load failed' ? 'Allvia services are temporarily unreachable. Please try again.' : rawMessage || 'Order could not be confirmed');
+    }
   };
-  return <div className="bookingBackdrop" role="dialog" aria-modal="true" aria-label="Confirm your order"><section className="bookingModal checkoutModal"><button className="bookingClose" onClick={onClose} aria-label="Close">×</button>{status === 'success' ? <div className="bookingSuccess"><span><Icon name="check" size={24} /></span><small>ORDER CONFIRMED</small><h2>You're all set.</h2><p>{message}</p><button onClick={onClose}>Back to services <Icon name="arrow" size={15} /></button></div> : <><span className="bookingKicker">QUICK LOGIN TO CONFIRM</span><h2>Almost there.</h2><p className="bookingIntro">Enter your name and correct phone number. Then select a date and one-hour time slot.</p><div className="checkoutSummary"><span>{items.length} plan{items.length > 1 ? 's' : ''} selected</span><b>{formatPrice(total)}</b></div><form onSubmit={submit}><label>Full name<input value={name} onChange={event => setName(event.target.value)} minLength={2} required placeholder="Enter your name" autoComplete="name" /></label><label>Phone number<input value={phone} onChange={event => setPhone(event.target.value)} required inputMode="tel" pattern="[+]?[0-9 -]{10,15}" placeholder="Correct 10 digit number" autoComplete="tel" /></label><label>Service date<input value={scheduledDate} onChange={event => setScheduledDate(event.target.value)} type="date" min={localDateValue()} required /></label><label className="timeSlotSelectField"><span>Time</span><select value={timeSlot} onChange={event => setTimeSlot(event.target.value)} required aria-label="Select a time slot"><option value="">Select a time slot</option>{bookingSlots.map(slot => <option value={slot.value} key={slot.value}>{slot.label}</option>)}</select></label><CheckoutAddressSelector area={area} city={city} onChange={setServiceAddress} /><div className="checkoutLocation checkoutAddressSummary"><Icon name="pin" size={16} /><span><b>{serviceAddress?.line1 || 'Service address required'}</b><small>{serviceAddress ? `${serviceAddress.area}, ${serviceAddress.city} · ${serviceAddress.pincode || '6-digit pincode required'}` : 'Choose current location or enter another address'}</small></span></div>{locationUnavailable && <div className="bookingError locationAvailabilityError">{serviceAreaMessage(serviceArea)}</div>}{status === 'error' && !locationUnavailable && <div className="bookingError">{message}</div>}<button className="bookingSubmit" disabled={status === 'saving' || locationUnavailable}>{status === 'saving' ? 'Confirming order...' : locationUnavailable ? 'Not available at this location' : <>Confirm order <Icon name="arrow" size={16} /></>}</button></form><small className="bookingNote">No signup and no payment now. We will confirm availability for your selected date, slot and address.</small></>}</section></div>;
+  return <div className="bookingBackdrop" role="dialog" aria-modal="true" aria-label="Confirm your order"><section className="bookingModal checkoutModal"><button className="bookingClose" onClick={onClose} aria-label="Close">×</button>{status === 'success' ? <div className="bookingSuccess"><span><Icon name="check" size={24} /></span><small>ORDER CONFIRMED</small><h2>You're all set.</h2><p>{message}</p><button onClick={onClose}>Back to services <Icon name="arrow" size={15} /></button></div> : <><span className="bookingKicker">QUICK LOGIN TO CONFIRM</span><h2>Almost there.</h2><p className="bookingIntro">Enter your name and correct phone number. Then select a date and one-hour time slot.</p><div className="checkoutSummary"><span>{items.length} plan{items.length > 1 ? 's' : ''} selected</span><b>{formatPrice(total)}</b></div><form onSubmit={submit}><label>Full name<input value={name} onChange={event => setName(event.target.value)} minLength={2} required placeholder="Enter your name" autoComplete="name" /></label><label>Phone number<input value={phone} onChange={event => setPhone(event.target.value)} required inputMode="tel" pattern="[+]?[0-9 -]{10,15}" placeholder="Correct 10 digit number" autoComplete="tel" /></label><label>Service date<input value={scheduledDate} onChange={event => setScheduledDate(event.target.value)} type="date" min={localDateValue()} required /></label><label className="timeSlotSelectField"><span>Time</span><select value={timeSlot} onChange={event => setTimeSlot(event.target.value)} required aria-label="Select a time slot"><option value="">Select a time slot</option>{availableSlots.map(slot => <option value={slot.value} key={slot.value}>{slot.label}</option>)}</select></label><CheckoutAddressSelector area={area} city={city} defaultState={locationState} defaultPincode={locationPincode} onChange={setServiceAddress} /><div className="checkoutLocation checkoutAddressSummary"><Icon name="pin" size={16} /><span><b>{serviceAddress?.line1 || 'Service address required'}</b><small>{serviceAddress ? `${serviceAddress.area}, ${serviceAddress.city} · ${serviceAddress.pincode || '6-digit pincode required'}` : 'Choose current location or enter another address'}</small></span></div>{locationUnavailable && <div className="bookingError locationAvailabilityError">{serviceAreaMessage(serviceArea)}</div>}{status === 'error' && !locationUnavailable && <div className="bookingError">{message}</div>}<button className="bookingSubmit" disabled={status === 'saving' || locationUnavailable}>{status === 'saving' ? 'Confirming order...' : locationUnavailable ? 'Not available at this location' : <>Confirm order <Icon name="arrow" size={16} /></>}</button></form><small className="bookingNote">No signup and no payment now. We will confirm availability for your selected date, slot and address.</small></>}</section></div>;
 }
 
 function ServiceDetailsModal({ service, onClose, onAdd }: { service: ServiceCatalogItem; onClose: () => void; onAdd: (item: CartItem) => void }) {
@@ -508,7 +537,7 @@ function CheckoutModal({ items, area, city, onClose, onSuccess }: { items: CartI
     if (!/^\+?[0-9\s-]{10,15}$/.test(phone.trim())) { setStatus('error'); setMessage('Please enter a valid mobile number.'); return; }
     setStatus('saving'); setMessage('');
     try {
-      const response = await fetch(`${API_URL}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name.trim(), phone: phone.trim(), area, city, scheduledAt: scheduledAt || new Date().toISOString(), amount: total, service: items.map(item => item.service).filter((value, index, values) => values.indexOf(value) === index).join(', '), items: orderItemsPayload(items) }) });
+      const response = await fetch(`${getApiUrl()}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: name.trim(), phone: phone.trim(), area, city, scheduledAt: scheduledAt || new Date().toISOString(), amount: total, service: items.map(item => item.service).filter((value, index, values) => values.indexOf(value) === index).join(', '), items: orderItemsPayload(items) }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || 'Order could not be confirmed');
       window.localStorage.setItem('myapp-customer', JSON.stringify({ name: name.trim(), phone: phone.trim() }));
@@ -584,6 +613,15 @@ function RestoredShowcase({ serviceItems = services, featureItems = featured, on
   const [active, setActive] = useState(0);
   const controlIndexes = featureItems.length <= 5 ? featureItems.map((_, index) => index) : Array.from(new Set([0, Math.max(1, active - 1), active, Math.min(featureItems.length - 2, active + 1), featureItems.length - 1]));
   useEffect(() => {
+    const images = Array.from(new Set(featureItems.map(item => optimizedImageSource(item[4])))).map(source => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = source;
+      return image;
+    });
+    return () => images.forEach(image => { image.onload = null; image.onerror = null; });
+  }, [featureItems]);
+  useEffect(() => {
     const timer = setInterval(() => setActive(value => (value + 1) % featureItems.length), 5000);
     return () => clearInterval(timer);
   }, [featureItems.length]);
@@ -605,9 +643,9 @@ function RestoredShowcase({ serviceItems = services, featureItems = featured, on
           src={optimizedImageSource(slide[4])}
           alt=""
           style={{ objectPosition: (slide[5] || slide[0]).toLowerCase().includes('car pooling') ? 'center 26%' : 'center' }}
-          loading={active === 0 ? 'eager' : 'lazy'}
+          loading="eager"
           decoding="async"
-          fetchPriority={active === 0 ? 'high' : 'low'}
+          fetchPriority="high"
           sizes="(max-width: 900px) 100vw, 52vw"
         />
         <div className="serviceSliderOverlay" aria-hidden="true" />
@@ -637,14 +675,14 @@ function CarPoolingSection({ service, onBook }: { service: ServiceCatalogItem; o
   </section>;
 }
 
-function WashingMachinePlansSection({ service, onBook }: { service: ServiceCatalogItem; onBook: (offer: DriverPlanOffer) => void }) {
+function WashingMachinePlansSection({ service, onBook, showHero = true }: { service: ServiceCatalogItem; onBook: (offer: DriverPlanOffer) => void; showHero?: boolean }) {
   const offers: DriverPlanOffer[] = service.subServices.filter(subService => subService.active).flatMap(subService => subService.children.filter(childService => childService.active).flatMap(childService => childService.plans.filter(plan => plan.active).map(plan => ({ service, subService, childService, plan }))));
   if (!offers.length) return null;
   return <section className="washingMachineSection">
-    <article className="washingMachineHero">
+    {showHero && <article className="washingMachineHero">
       <div className="washingMachineHeroCopy"><span className="sectionKicker light">APPLIANCE CARE</span><h2>Washing care,<br /><i>handled.</i></h2><p>Get your washing machine serviced, repaired or installed by a verified professional at home.</p><button onClick={() => onBook(offers[0])}>Book washing machine care <Icon name="arrow" size={15} /></button></div>
       <div className="washingMachineHeroBadge"><span>WASHING MACHINE CARE</span><b>{String(offers.length).padStart(2, '0')}</b><small>live plans available</small></div>
-    </article>
+    </article>}
     <div className="washingMachinePlans"><div className="washingMachinePlansHeader"><div><span className="sectionKicker">WASHING MACHINE PLANS</span><h2>Choose the right <i>care plan.</i></h2><p>Transparent pricing for repair, cleaning and installation.</p></div><span className="driverPlansBadge"><span />Verified experts · fixed pricing</span></div><div className="driverPlansGrid washingPlansGrid">{offers.map((offer, index) => <article className={`driverPlanCard washingPlanCard ${index === 0 ? 'popular' : ''}`} key={`${offer.childService.id}-${offer.plan.id}`}><div className="driverPlanTop"><span className="driverPlanIcon"><Icon name="appliance" size={20} /></span><small>{index === 0 ? 'MOST BOOKED' : offer.plan.duration}</small></div><h3>{offer.plan.name}</h3><p>{offer.plan.description}</p><div className="driverPlanIncludes">{offer.plan.includes.slice(0, 2).map(item => <span key={item}><Icon name="check" size={12} />{item}</span>)}</div><div className="driverPlanBottom"><div><small>Starting at</small><strong>{formatPrice(offer.plan.price)}</strong></div><button onClick={() => onBook(offer)}>Book now <Icon name="arrow" size={14} /></button></div></article>)}</div></div>
   </section>;
 }
@@ -774,28 +812,25 @@ export default function Page() {
       const { latitude, longitude } = position.coords;
       let reverseGeocodeTimer: number | undefined;
       try {
-        // Reverse geocoding must not hold the first screen indefinitely when a
-        // provider is slow or unavailable. Coordinates remain a valid fallback.
+        // Reverse geocoding must return a real area and city before we accept
+        // the position as the selected service location.
         const place = await new Promise<ResolvedLocation>((resolve, reject) => {
-          reverseGeocodeTimer = window.setTimeout(() => reject(new Error('Reverse geocoding timed out')), 5000);
+          reverseGeocodeTimer = window.setTimeout(() => reject(new Error('Reverse geocoding timed out')), 10000);
           reverseGeocode(latitude, longitude).then(resolve, reject);
         });
+        if (!place.area || !place.city || /^(your city|india|current coordinates)$/i.test(place.city.trim())) {
+          throw new Error('Location details were incomplete');
+        }
         applyDetectedLocation(place, true);
       } catch {
-        applyDetectedLocation({
-          area: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
-          city: 'Current coordinates',
-          state: 'Location detected',
-          country: 'India',
-          label: 'Current coordinates',
-          lat: latitude,
-          lon: longitude,
-        }, true);
+        // Never present raw coordinates as a user's address. Let them choose a
+        // verified area manually when reverse geocoding is unavailable.
+        openManualAfterFailure();
       } finally {
         if (reverseGeocodeTimer) window.clearTimeout(reverseGeocodeTimer);
         setLocating(false);
       }
-    }, openManualAfterFailure, { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 });
+    }, openManualAfterFailure, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   };
 
   useEffect(() => {
@@ -853,9 +888,9 @@ export default function Page() {
     let cancelled = false;
     const loadHomeData = async () => {
       const responses = await Promise.allSettled([
-        fetch(`${API_URL}/api/service-area`, { cache: 'no-store' }),
-        fetch(`${API_URL}/api/service-catalog`),
-        fetch(`${API_URL}/api/content/home`),
+        fetch(`${getApiUrl()}/api/service-area`, { cache: 'no-store' }),
+        fetch(`${getApiUrl()}/api/service-catalog`),
+        fetch(`${getApiUrl()}/api/content/home`),
       ]);
       if (cancelled) return;
       const readJson = async <T,>(result: PromiseSettledResult<Response>) => {
@@ -876,29 +911,27 @@ export default function Page() {
   }, [showLocation]);
 
   const currentLocationLabel = locating ? 'Finding services near you...' : formatLocationLabel({ area, city, state: locationState, pincode: locationPincode, country: locationCountry });
-  const selectedLocationUnavailable = Boolean(!locating && locationPincode && !isJaipurServiceLocation({ state: locationState, city, pincode: locationPincode }, serviceArea));
-
+  const locationIsUnavailable = Boolean(!locating && locationPincode && !isJaipurServiceLocation({ state: locationState, city, pincode: locationPincode }, serviceArea));
   return <>
     <AppOverlays />
     <LocationExperience visible={showLocation} locating={locating} detected={Boolean(locationCandidate)} state={locationState} city={city} area={area} pincode={locationPincode} country={locationCountry} onConfirm={confirmLocation} onUseCurrent={locate} onManual={openManualLocation} />
     {!showLocation && <main id="home" className="premiumApp">
       {pageDataLoading ? <PremiumPageSkeleton compact /> : <>
-      <header className="premiumHeader"><Link href="/" className="premiumBrand" aria-label="Allvia home" onClick={event => { if (window.location.pathname === '/') { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }}><b>A</b><span>{content.brand.split(' ')[0]}<span>{content.brand.split(' ').slice(1).join(' ')}</span></span></Link><button type="button" className="addressButton" onClick={locate} aria-label="Choose service location"><Icon name="pin" size={17} /><span><small>In {deliveryEta}</small><strong>{currentLocationLabel}</strong></span><i>⌄</i><span className="mobileLocationAccount"><Icon name="user" size={18} /></span></button><div className="premiumSearch"><Icon name="search" size={19} /><input value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }} placeholder="Search services, repairs, beauty..." aria-label="Search service plans" aria-autocomplete="list" aria-expanded={Boolean(query.trim())} aria-controls={query.trim() ? 'service-search-results' : undefined} />{query.trim() && <div className="searchResults" id="service-search-results" role="listbox">{searchResults.length ? searchResults.map(result => <button type="button" role="option" aria-selected="false" className="searchResult" key={`${result.service.id}-${result.subService.id}-${result.childService.id}-${result.plan.id}`} onClick={() => openSearchPlan(result)}><span className="searchResultIcon"><Icon name="search" size={15} /></span><span><b>{result.plan.name}</b><small>{result.service.name} · {result.childService.name}</small></span><strong>{formatPrice(result.plan.price)}</strong></button>) : <div className="searchResultEmpty">{serviceCatalog.length ? <>No matching service plans.<small>Try washing machine, AC repair or salon.</small></> : 'Loading service plans...'}</div>}</div>}</div><button type="button" className="cartButton" onClick={() => setCartOpen(true)} aria-label="Open cart"><Icon name="cart" size={19} />{cart.length > 0 && <b>{cart.reduce((sum, item) => sum + item.quantity, 0)}</b>}</button></header>
-      {washingMachineService && <DeferredSection minHeight={420}><WashingMachinePlansSection service={washingMachineService} onBook={bookDriverPlan} /></DeferredSection>}
-      {selectedLocationUnavailable && <div className="serviceAreaNotice" role="status"><Icon name="pin" size={16} /><span><b>Services are not available at this location</b><small>Browse freely, but orders are currently available in Jaipur, Rajasthan only.</small></span><button onClick={locate}>Change location</button></div>}
+      <header className="premiumHeader"><Link href="/" className="premiumBrand" aria-label="Allvia home" onClick={event => { if (window.location.pathname === '/') { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }}><b>A</b><span>{content.brand.split(' ')[0]}<span>{content.brand.split(' ').slice(1).join(' ')}</span></span></Link><button type="button" className="addressButton" onClick={locate} aria-label="Choose service location"><Icon name="pin" size={17} />{!locationIsUnavailable && <span><small>In {deliveryEta}</small><strong>{currentLocationLabel}</strong></span>}{locationIsUnavailable && <span><strong>{currentLocationLabel}</strong></span>}<i>⌄</i></button><div className="premiumSearch"><Icon name="search" size={19} /><input value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }} placeholder="Search services, repairs, beauty..." aria-label="Search service plans" aria-autocomplete="list" aria-expanded={Boolean(query.trim())} aria-controls={query.trim() ? 'service-search-results' : undefined} />{query.trim() && <div className="searchResults" id="service-search-results" role="listbox">{searchResults.length ? searchResults.map(result => <button type="button" role="option" aria-selected="false" className="searchResult" key={`${result.service.id}-${result.subService.id}-${result.childService.id}-${result.plan.id}`} onClick={() => openSearchPlan(result)}><span className="searchResultIcon"><Icon name="search" size={15} /></span><span><b>{result.plan.name}</b><small>{result.service.name} · {result.childService.name}</small></span><strong>{formatPrice(result.plan.price)}</strong></button>) : <div className="searchResultEmpty">{serviceCatalog.length ? <>No matching service plans.<small>Try washing machine, AC repair or salon.</small></> : 'Loading service plans...'}</div>}</div>}</div><button type="button" className="cartButton" onClick={() => setCartOpen(true)} aria-label="Open cart"><Icon name="cart" size={19} />{cart.length > 0 && <b>{cart.reduce((sum, item) => sum + item.quantity, 0)}</b>}</button></header>
       <RestoredShowcase serviceItems={activeServices.length ? activeServices : services} featureItems={activeFeatured.length ? activeFeatured : featured} onSelect={openBooking} onViewAll={openAllServices} />
       <TrendingServices items={activeServices.length ? activeServices : services} hero={content.hero} onSelect={openBooking} onViewAll={openAllServices} />
       <section className="belowGrid"><article className="driverPanel"><div><div className="sectionKicker light">YOUR TIME MATTERS</div><h2>Go further.<br /><i>Drive less.</i></h2><p>Hire a verified professional driver by the hour, day or trip.</p><button onClick={() => openBooking('Hire a driver', 'From Rs 699')}>Hire a driver <Icon name="arrow" size={15} /></button></div><div className="driverVisual"><span>DRIVER ON DEMAND</span><b>08</b></div></article><article className="trustPanel"><div className="sectionKicker">WHY ALLVIA</div><h2>Good work.<br /><i>Guaranteed.</i></h2><div className="trustItem"><Icon name="check" size={19} /><span><b>Verified professionals</b><small>Background checked and trained</small></span></div><div className="trustItem"><Icon name="check" size={19} /><span><b>Transparent pricing</b><small>Know what you pay before you book</small></span></div></article></section>
-      {driverService && <DeferredSection minHeight={360}><DriverPlansSection service={driverService} onBook={bookDriverPlan} /></DeferredSection>}
-      {carPoolingService && <DeferredSection minHeight={360}><CarPoolingSection service={carPoolingService} onBook={offer => setSelectedService(offer.service)} /></DeferredSection>}
-      {acService && <DeferredSection minHeight={420}><AcPlansSection service={acService} onBook={bookDriverPlan} /></DeferredSection>}
-      <footer className="siteFooter"><div className="footerTop"><div className="footerBrandBlock"><div className="premiumBrand"><b>A</b><span>Allvia</span></div><p>Thoughtful services for real life. Trusted professionals, transparent pricing and care that comes to your doorstep.</p><div className="footerLocation"><Icon name="pin" size={15} /><span>Serving your neighbourhood<br /><b>{area}, {city}</b></span></div><a className="footerSupportLink" href="mailto:careallvia@gmail.com">Need help? <b>careallvia@gmail.com</b></a></div><div className="footerColumn"><h3>Explore</h3><a href="#services">All services</a><a href="#services">Home cleaning</a><a href="#services">Salon at home</a><a href="#services">Appliance repair</a><a href="#services">Hire a driver</a></div><div className="footerColumn"><h3>Allvia</h3><a href="#about">About us</a><a href="#care">How it works</a><a href="#care">Our professionals</a><a href="mailto:careallvia@gmail.com">Help &amp; support</a><a href="#care">Careers</a></div><div className="footerNewsletter"><span className="footerKicker">STAY IN THE LOOP</span><h3>Good care, delivered.</h3><p>Get useful home-care tips, fresh offers and service updates in your inbox.</p><div className="footerSubscribe"><input type="email" placeholder="Your email address" aria-label="Your email address" /><button>Join</button></div><small>By subscribing, you agree to our updates.</small></div></div><div className="footerBottom"><span>© 2026 Allvia. All rights reserved.</span><div><a href="/privacy">Privacy</a><a href="#terms">Terms</a><a href="#safety">Safety</a><span className="footerMade">Made for everyday life <b>✦</b></span></div></div></footer>
+       {driverService && <DriverPlansSection service={driverService} onBook={bookDriverPlan} />}
+       {carPoolingService && <CarPoolingSection service={carPoolingService} onBook={offer => setSelectedService(offer.service)} />}
+       {acService && <AcPlansSection service={acService} onBook={bookDriverPlan} />}
+        {washingMachineService && <WashingMachinePlansSection service={washingMachineService} onBook={bookDriverPlan} showHero={false} />}
+      <footer className="siteFooter"><div className="footerTop"><div className="footerBrandBlock"><div className="premiumBrand"><b>A</b><span>Allvia</span></div><p>Thoughtful services for real life. Trusted professionals, transparent pricing and care that comes to your doorstep.</p><div className="footerLocation"><Icon name="pin" size={15} /><span>Serving your neighbourhood<br /><b>{area}, {city}</b></span></div><a className="footerSupportLink" href="mailto:careallvia@gmail.com">Need help? <b>careallvia@gmail.com</b></a></div><div className="footerColumn"><h3>Explore</h3><a href="#services">All services</a><a href="#services">Home cleaning</a><a href="#services">Salon at home</a><a href="#services">Appliance repair</a><a href="#services">Hire a driver</a></div><div className="footerColumn"><h3>Allvia</h3><a href="#about">About us</a><a href="#care">How it works</a><a href="#care">Our professionals</a><a href="mailto:careallvia@gmail.com">Help &amp; support</a><a href="#care">Careers</a></div><div className="footerNewsletter"><span className="footerKicker">STAY IN THE LOOP</span><h3>Good care, delivered.</h3><p>Get useful home-care tips, fresh offers and service updates in your inbox.</p><div className="footerSubscribe"><input type="email" placeholder="Your email address" aria-label="Your email address" /><button>Join</button></div><small>By subscribing, you agree to our updates.</small></div></div><div className="footerBottom"><span>© 2026 Allvia. All rights reserved.</span><div><a href="/privacy">Privacy</a><a href="#terms">Terms</a><a href="#safety">Safety</a><span className="footerMade">Made for everyday life</span></div></div></footer>
      </>}
      </main>}
     {!showLocation && !pageDataLoading && <MobileBottomNav cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} onOpenCart={() => setCartOpen(true)} />}
     {allServicesOpen && <AllServicesModal services={serviceCatalog} fallbackItems={activeServices.length ? activeServices : services} onClose={() => setAllServicesOpen(false)} onSelect={openBooking} />}
     {selectedService && <ServiceDetailsModalV2 service={selectedService} onClose={() => setSelectedService(null)} onAdd={addToCart} />}
     {cartOpen && <CartDrawer items={cart} onClose={() => setCartOpen(false)} onCheckout={openCheckout} onChange={changeCart} />}
-    {checkoutOpen && <TimeSlotCheckoutModal items={checkoutItems} area={area} city={city} serviceArea={serviceArea} onClose={() => { setCheckoutOpen(false); setCheckoutItems([]); }} onSuccess={() => setCart([])} />}
+    {checkoutOpen && <TimeSlotCheckoutModal items={checkoutItems} area={area} city={city} locationState={locationState} locationPincode={locationPincode} serviceArea={serviceArea} onClose={() => { setCheckoutOpen(false); setCheckoutItems([]); }} onSuccess={() => setCart([])} />}
   </>;
 }

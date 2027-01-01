@@ -1,0 +1,450 @@
+/* Mobile-only first-fold flow. Desktop layout is intentionally untouched. */
+@media (max-width: 700px) {
+  .premiumApp {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    padding-top: 94px;
+    padding-bottom: 0;
+  }
+
+  .premiumApp::before {
+    display: none;
+  }
+
+  .premiumHeader {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 90;
+    height: auto;
+    min-height: 94px;
+    padding: 6px 12px 8px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 38px;
+    grid-template-areas:
+      "address address address"
+      "brand search cart";
+    grid-template-rows: 34px 38px;
+    gap: 6px;
+    align-items: center;
+    border: 0;
+    border-bottom: 1px solid #ece9e3;
+    border-radius: 0;
+    background: rgba(255, 255, 255, .98);
+    box-shadow: 0 8px 24px rgba(17, 18, 20, .06);
+    backdrop-filter: blur(12px);
+  }
+
+  .premiumBrand {
+    grid-area: brand;
+    display: flex;
+    min-width: 0;
+    gap: 6px;
+    font-size: 16px;
+    color: #182039;
+  }
+
+  .premiumBrand > b {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+    background: #182039;
+    color: #fff;
+  }
+
+  .premiumHeader .addressButton {
+    grid-area: address;
+    display: flex !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    height: 34px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #111214;
+    box-shadow: none;
+  }
+
+  .premiumHeader .addressButton > svg {
+    flex-basis: 14px;
+    width: 14px;
+    height: 14px;
+    padding: 2px;
+    color: #111214 !important;
+    background: transparent !important;
+  }
+
+  .premiumHeader .addressButton > span:not(.mobileLocationAccount) {
+    display: flex;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: calc(100% - 45px);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .premiumHeader .addressButton small {
+    color: #777b84;
+    font-size: 8px;
+  }
+
+  .premiumHeader .addressButton strong {
+    color: #111214;
+    max-width: 100%;
+    font-size: 10px;
+  }
+
+  .premiumHeader .addressButton > i {
+    flex: 0 0 17px;
+    margin: 0 0 0 4px !important;
+    width: 17px;
+    height: 17px;
+    font-size: 10px;
+    color: #777b84;
+    border: 0 !important;
+    border-radius: 0;
+  }
+
+  .premiumHeader .addressButton .mobileLocationAccount {
+    display: none !important;
+  }
+
+  .premiumSearch {
+    grid-area: search;
+    width: 100%;
+    min-width: 0;
+    height: 37px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #dedbd4;
+    border-radius: 20px;
+    background: #fff;
+    color: #82848b;
+    box-shadow: none;
+    backdrop-filter: none;
+    transform: none;
+  }
+
+  .premiumSearch input {
+    min-width: 0;
+    font-size: 10px;
+    color: #1d2634;
+  }
+
+  .premiumSearch input::placeholder {
+    color: transparent !important;
+  }
+
+  .premiumSearch::after {
+    color: #85878d;
+    left: 42px;
+    right: 30px;
+    font-size: 10px;
+  }
+
+  .cartButton {
+    grid-area: cart;
+    display: grid;
+    width: 37px;
+    height: 37px;
+    border: 1px solid #dedbd4;
+    background: #fff;
+    color: #182039;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  /* The showcase stays a first-fold sequence: separate slider, then services. */
+  .showcase,
+  .rightShowcase {
+    display: contents;
+  }
+
+  .serviceSlider {
+    order: 2;
+    position: relative;
+    z-index: 1;
+    width: calc(100% - 16px);
+    height: 210px;
+    min-height: 210px;
+    margin: 8px auto 0;
+    padding: 18px 15px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 16px;
+    box-shadow: 0 14px 30px rgba(20, 25, 36, .14);
+  }
+
+  .serviceSliderOverlay {
+    background: linear-gradient(90deg, rgba(13, 19, 31, .75) 0%, rgba(13, 19, 31, .46) 45%, rgba(13, 19, 31, .14) 100%), linear-gradient(0deg, rgba(8, 12, 21, .3), transparent 55%);
+  }
+
+  .sliderCopy {
+    width: 74%;
+    padding: 0 0 42px;
+  }
+
+  .sliderCopy h2 {
+    max-width: 205px;
+    font-size: 26px;
+    line-height: .98;
+    letter-spacing: -1.4px;
+  }
+
+  .sliderCopy p {
+    display: -webkit-box;
+    max-width: 180px;
+    font-size: 9px;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .sliderCopy > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-width: 88px;
+    min-height: 40px;
+    margin-top: 10px;
+    margin-bottom: 28px;
+    padding: 0 13px;
+    gap: 9px;
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .98);
+    color: #172033;
+    box-shadow: 0 8px 18px rgba(10, 15, 26, .2), inset 0 1px 0 #fff;
+    font-size: 10px;
+    font-weight: 750;
+    line-height: 1;
+    white-space: nowrap;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+
+  .sliderCopy > button:hover {
+    background: #fff;
+    box-shadow: 0 11px 22px rgba(10, 15, 26, .26), inset 0 1px 0 #fff;
+    transform: translateY(-1px);
+  }
+
+  .sliderCopy > button svg {
+    flex: 0 0 auto;
+  }
+
+  .rightShowcase .sliderControls {
+    right: 8px !important;
+    bottom: 8px !important;
+    left: auto;
+    gap: 5px;
+    padding: 5px 6px;
+    border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 999px;
+    background: rgba(10, 16, 27, .62);
+    box-shadow: 0 8px 18px rgba(6, 10, 19, .22);
+    backdrop-filter: blur(10px);
+  }
+
+  .rightShowcase .sliderControls {
+    right: 10px !important;
+    bottom: 10px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    gap: 4px !important;
+    padding: 4px 6px !important;
+    border: 1px solid rgba(255, 255, 255, .28) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(145deg, rgba(40, 46, 58, .88), rgba(10, 14, 22, .82)) !important;
+    box-shadow: 0 10px 22px rgba(5, 9, 17, .3), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+    backdrop-filter: blur(14px) saturate(130%);
+  }
+
+  .rightShowcase .sliderControls > button {
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    border: 1px solid rgba(255, 255, 255, .36) !important;
+    background: rgba(255, 255, 255, .06) !important;
+    color: rgba(255, 255, 255, .94) !important;
+    font-size: 13px !important;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+
+  .rightShowcase .sliderControls > button:hover {
+    border-color: rgba(255, 255, 255, .7) !important;
+    background: rgba(255, 255, 255, .16) !important;
+    transform: translateY(-1px);
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child) {
+    flex: 0 0 14px !important;
+    width: 14px !important;
+    min-width: 14px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child)::before {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .56) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
+    transition: width .2s ease, background .2s ease;
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child).active {
+    flex-basis: 23px !important;
+    width: 23px !important;
+    min-width: 23px !important;
+  }
+
+  .rightShowcase .sliderControls > button:not(:first-child):not(:last-child).active::before {
+    width: 19px !important;
+    height: 6px !important;
+    border-radius: 999px;
+    background: #fff !important;
+  }
+
+  .showcaseMenu {
+    order: 3;
+    width: calc(100% - 16px);
+    min-height: 0;
+    margin: 10px auto 0;
+    padding: 14px 10px 11px;
+    border-radius: 16px;
+  }
+
+  .showcaseHeading {
+    margin-bottom: 9px;
+  }
+
+  .showcaseHeading h2 {
+    margin-top: 4px;
+    font-size: 20px;
+  }
+
+  .showcaseHeading p {
+    margin-top: 4px;
+    font-size: 8px;
+  }
+
+  .menuList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .menuList button,
+  .menuList button:nth-child(n) {
+    min-height: 82px;
+    padding: 7px 5px;
+    gap: 5px;
+    border-radius: 11px;
+  }
+
+  .menuImage {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  .menuList button > span:nth-child(2) {
+    gap: 2px;
+  }
+
+  .menuList b {
+    max-width: 100%;
+    font-size: 9px;
+    line-height: 1.15;
+  }
+
+  .menuList small {
+    font-size: 7px;
+    line-height: 1.1;
+  }
+
+  .showAll {
+    margin-top: 9px;
+    padding-top: 9px;
+    font-size: 10px;
+  }
+
+  .miniPromises {
+    order: 4;
+    width: calc(100% - 16px);
+    margin: 12px auto 0;
+    padding: 13px 3px 0;
+  }
+
+  .trendingSection {
+    order: 5;
+  }
+
+  .belowGrid {
+    order: 6;
+  }
+
+  .driverPlansSection,
+  .carPoolingSection,
+  .washingMachineSection,
+  .siteFooter {
+    order: 7;
+  }
+
+  /* Keep the fixed bottom nav clear without leaving a blank strip after the footer. */
+  .siteFooter {
+    margin-bottom: 0 !important;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .serviceAreaNotice {
+    order: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .premiumApp::before {
+    left: 0;
+    right: 0;
+    height: 294px;
+  }
+
+  .premiumHeader {
+    left: 0;
+    right: 0;
+    padding-left: 7px;
+    padding-right: 7px;
+    gap: 6px;
+  }
+
+  .cartButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  .serviceSlider,
+  .showcaseMenu,
+  .miniPromises {
+    width: calc(100% - 12px);
+  }
+
+  .serviceSlider {
+    width: calc(100% - 12px);
+    height: 200px;
+    min-height: 200px;
+    margin-top: 8px;
+  }
+}
