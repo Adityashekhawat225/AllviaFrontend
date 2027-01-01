@@ -41,8 +41,8 @@ export default function LocationExperience({ visible, locating, detected, state,
           <div className="locationLoading" aria-hidden="true">{[0, 1, 2].map(index => <i key={index} />)}</div>
         </> : detected ? <>
           <h1 id="location-experience-title">{area}<br /><em>{city}</em></h1>
-          <p>{state}{pincode ? ` ${pincode}` : ''} · {country} · Exact location detected</p>
-          <div className="locationExperienceFullLabel">{[area, city, [state, pincode].filter(Boolean).join(' '), country].filter(Boolean).join(' - ')}</div>
+          <p>{state} · {country} · Exact location detected</p>
+          <div className="locationExperienceFullLabel">{[area, city, state, country].filter(Boolean).join(' - ')}</div>
         </> : <>
           <h1 id="location-experience-title">Services made<br /><em>closer to you.</em></h1>
           <p>Use your current location or search an area to see nearby services.</p>

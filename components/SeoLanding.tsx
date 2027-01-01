@@ -9,6 +9,7 @@ import type {
   SeoStore,
 } from "../lib/seo";
 import { absoluteUrl, formatPrice, minPlanPrice } from "../lib/seo";
+import SeoBookingCta from "./SeoBookingCta";
 
 type Breadcrumb = { name: string; href: string };
 type ServiceCardData = { meta: SeoService; catalog?: CatalogService };
@@ -29,10 +30,59 @@ type SeoLandingProps = {
 function servicePath(city: string, service: SeoService, localitySlug?: string) {
   return localitySlug ? `/${city}/${localitySlug}/${service.slug}` : `/${city}/${service.slug}`;
 }
+const serviceImageOverrides: Record<string, string> = {
+  "womens-salon": "/services/optimized/seo/womens-salon-premium.webp",
+  "mens-salon": "/services/optimized/seo/mens-salon-premium.webp",
+  "home-cleaning": "/services/optimized/seo/home-cleaning.webp",
+  "ac-repair": "/services/optimized/seo/ac-care-hero.webp",
+  refrigerator: "/services/optimized/seo/appliance-care-black-uniform.webp",
+  microwave: "/services/optimized/seo/appliance-service-sheet-v2.webp",
+  "washing-machine": "/services/optimized/seo/washing-machine-hero.webp",
+  geyser: "/services/optimized/seo/geyser-care-hero.webp",
+  "water-purifier": "/services/optimized/seo/appliance-service-sheet-v2.webp",
+  "kitchen-chimney": "/services/optimized/seo/appliance-service-sheet-v2.webp",
+  "painting-waterproofing": "/services/optimized/seo/painting.webp",
+  "hire-driver": "/services/optimized/seo/driver-hire-rajasthani.webp",
+  "car-pooling": "/services/optimized/seo/car-pooling-jaipur.webp",
+};
+
+const applianceSheetPositions: Record<string, string> = {
+  microwave: "66.666% 0%",
+  "water-purifier": "100% 0%",
+  "kitchen-chimney": "33.333% 100%",
+};
+
 function imageFor(service?: CatalogService) {
+  if (service?.id && serviceImageOverrides[service.id]) return serviceImageOverrides[service.id];
   const source = service?.image || "/services/optimized/appliance-service-sheet-v2.webp";
   const optimized = source.replace(/\.(jpg|png)$/i, ".webp");
+  if (optimized.includes("/services/optimized/seo/")) return optimized;
   return optimized.replace("/services/optimized/", "/services/optimized/seo/");
+}
+function imagePositionFor(service?: CatalogService) {
+  if (!service?.id) return "center";
+  const positions: Record<string, string> = {
+    "womens-salon": "center 18%",
+    "mens-salon": "center 18%",
+    "home-cleaning": "center 42%",
+    "ac-repair": "center",
+    refrigerator: "center 48%",
+    microwave: "center",
+    "washing-machine": "center 42%",
+    geyser: "right center",
+    "water-purifier": "center",
+    "kitchen-chimney": "center",
+    "painting-waterproofing": "center 38%",
+    "hire-driver": "center 28%",
+    "car-pooling": "center 22%",
+  };
+  return positions[service.id] || "center";
+}
+function imageFitFor(service?: CatalogService) {
+  return service?.id === "refrigerator" ? "fill" : "cover";
+}
+function applianceSheetPositionFor(service?: CatalogService) {
+  return service?.id ? applianceSheetPositions[service.id] : undefined;
 }
 function safeJson(value: unknown) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -65,18 +115,27 @@ function ServiceCard({
   service: ServiceCardData;
   localitySlug?: string;
 }) {
+  const sheetPosition = applianceSheetPositionFor(service.catalog);
   return (
     <a href={servicePath(city, service.meta, localitySlug)} className="seoServiceCard">
       <span className="seoServiceImage">
-        <img
-          src={imageFor(service.catalog)}
-          alt={`${service.meta.h1} service`}
-          loading="lazy"
-          decoding="async"
-          fetchPriority="low"
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-          sizes="(max-width: 700px) 44vw, 220px"
-        />
+        {sheetPosition ? (
+          <span
+            className="seoServiceImageAsset"
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${imageFor(service.catalog)})`, backgroundPosition: sheetPosition }}
+          />
+        ) : (
+          <img
+            src={imageFor(service.catalog)}
+            alt={`${service.meta.h1} service`}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+            sizes="(max-width: 700px) 44vw, 220px"
+          />
+        )}
       </span>
       <span className="seoServiceCardBody">
         <small>{service.catalog?.category || "Services"}</small>
@@ -116,7 +175,7 @@ function Faqs({ items }: { items: SeoFaq[] }) {
 function ServicePlans({ service }: { service: CatalogService }) {
   const subServices = service.subServices.filter((sub) => sub.active);
   return (
-    <section className="seoSection">
+    <section className="seoSection" id="plans">
       <div className="seoSectionHeading">
         <span>ACTIVE OPTIONS</span>
         <h2>Choose the right plan</h2>
@@ -150,7 +209,21 @@ function ServicePlans({ service }: { service: CatalogService }) {
                               {plan.includes.slice(0, 2).join(" · ")}
                             </small>
                           </span>
-                          <b>Rs {plan.price.toLocaleString("en-IN")}</b>
+                          <span className="seoPlanPriceAction">
+                            <b>Rs {plan.price.toLocaleString("en-IN")}</b>
+                            <SeoBookingCta
+                              serviceId={service.id}
+                              serviceName={service.name}
+                              subServiceId={sub.id}
+                              subServiceName={sub.name}
+                              childServiceId={child.id}
+                              childServiceName={child.name}
+                              planId={plan.id}
+                              planName={plan.name}
+                              price={plan.price}
+                              duration={plan.duration}
+                            />
+                          </span>
                         </div>
                       ))}
                   </div>
@@ -324,28 +397,38 @@ export default function SeoLanding({
   const visibleLocalities = localities
     .filter((item) => item.citySlug === city.citySlug)
     .slice(0, 8);
-  const heroImage = imageFor(service?.catalog);
+  const heroService = service?.catalog || services[0]?.catalog;
+  const heroImage = imageFor(heroService);
+  const heroSheetPosition = applianceSheetPositionFor(heroService);
   const heroLabel =
     pageType === "city"
-      ? "JAIPUR SERVICE GUIDE"
+      ? `AT-HOME SERVICES · ${city.cityName}`
       : pageType === "category"
-        ? "SERVICE CATEGORY"
+        ? `${category?.name || "HOME SERVICES"} · ${city.cityName}`
         : pageType === "service-locality"
-          ? "LOCAL SERVICE PAGE"
+          ? `${locality?.name || city.cityName} · AT HOME`
           : pageType === "locality"
-            ? "LOCALITY GUIDE"
-            : "SERVICE GUIDE";
+            ? `SERVICES NEAR ${locality?.name || city.cityName}`
+            : `${service?.catalog?.category || "AT-HOME SERVICE"} · ${city.cityName}`;
   return (
     <main className="seoSiteShell">
-      <header className="seoTopbar">
-        <a href="/" className="seoBrand">
-          <span>M</span>
-          <b>{store.config.brandName}</b>
+      <header className="premiumHeader seoLandingHeader">
+        <a href="/" className="premiumBrand" aria-label={`${store.config.brandName} home`}>
+          <b>A</b>
+          <span>{store.config.brandName}</span>
         </a>
-        <div className="seoTopbarLinks">
-          <a href={`/${city.citySlug}`}>{city.cityName}</a>
-          <a href="/">Book a service</a>
-        </div>
+        <a className="addressButton seoLandingAddress" href={`/${city.citySlug}`} aria-label={`View services in ${city.cityName}`}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+          <span><small>Serving near you</small><strong>{city.cityName} · Rajasthan</strong></span>
+          <i>⌄</i>
+        </a>
+        <form className="premiumSearch seoLandingSearch" action="/" method="get">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
+          <input name="q" placeholder="Search services, repairs, beauty..." aria-label="Search services" />
+        </form>
+        <a className="cartButton seoLandingCart" href="/?openCart=1&from=landing" aria-label="Open cart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h2l2 11h9l2-8H7" /><circle cx="9" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
+        </a>
       </header>
       <div className="seoPageWrap">
         <Breadcrumbs items={breadcrumbs} />
@@ -355,7 +438,7 @@ export default function SeoLanding({
             <h1>{title}</h1>
             <p>{intro}</p>
             <div className="seoHeroActions">
-              <a href="/" className="seoPrimaryCta">
+              <a href={service?.catalog ? "#plans" : "/"} className="seoPrimaryCta">
                 Book a service <i>→</i>
               </a>
               <span
@@ -369,20 +452,29 @@ export default function SeoLanding({
             </div>
           </div>
           <div className="seoHeroVisual">
-            <img
-              src={heroImage}
-              alt={title}
-              decoding="async"
-              fetchPriority="high"
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-              loading="eager"
-              sizes="(max-width: 800px) 100vw, 42vw"
-            />
+            {heroSheetPosition ? (
+              <div
+                className="seoHeroSheetImage"
+                role="img"
+                aria-label={title}
+                style={{ backgroundImage: `url(${heroImage})`, backgroundPosition: heroSheetPosition }}
+              />
+            ) : (
+              <img
+                src={heroImage}
+                alt={title}
+                decoding="async"
+                fetchPriority="high"
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: imageFitFor(heroService), objectPosition: imagePositionFor(heroService) }}
+                loading="eager"
+                sizes="(max-width: 800px) 100vw, 42vw"
+              />
+            )}
             <span>
-              <b>{service?.catalog?.name || city.cityName}</b>
+              <b>{heroService?.name || city.cityName}</b>
               <small>
-                {service?.catalog
-                  ? formatPrice(minPlanPrice(service.catalog))
+                {heroService
+                  ? formatPrice(minPlanPrice(heroService))
                   : "Explore local options"}
               </small>
             </span>

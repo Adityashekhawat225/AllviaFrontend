@@ -49,6 +49,7 @@ type CartItem = { key: string; serviceId: string; service: string; subService: s
 type ServicePlanSearchResult = { service: ServiceCatalogItem; subService: SubService; childService: ChildService; plan: ServicePlan };
 type DriverPlanOffer = ServicePlanSearchResult;
 type ServiceAddress = { line1: string; area: string; city: string; state?: string; pincode: string; source: 'current' | 'manual'; latitude?: number; longitude?: number; accuracy?: number };
+type BookingRecord = { id: string; services: string[]; plans: string[]; amount: number; scheduledDate: string; timeSlot: string; address: string; status: 'Confirmed'; createdAt: string };
 const orderItemsPayload = (items: CartItem[]) => items.map(item => ({ ...item, amount: item.price, subService: item.subServiceId || item.subService, childService: item.childServiceId || item.childService }));
 const CONFIGURED_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim();
 const DEFAULT_API_URL = process.env.NODE_ENV === 'development' ? 'http://localhost:4015' : 'https://api.allvia.in';
@@ -105,10 +106,10 @@ const Icon = memo(function Icon({ name, size = 24 }: { name: IconName; size?: nu
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 });
 
-const MobileBottomNav = memo(function MobileBottomNav({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () => void }) {
+const MobileBottomNav = memo(function MobileBottomNav({ cartCount, onOpenCart, onOpenBookings }: { cartCount: number; onOpenCart: () => void; onOpenBookings: () => void }) {
   const [active, setActive] = useState('home');
   const goHome = () => { setActive('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  return <nav className="mobileBottomNav" aria-label="Mobile navigation"><button type="button" className={active === 'home' ? 'active' : ''} onClick={goHome}><span><Icon name="home" size={18} /></span><b>Home</b></button><button type="button" className={active === 'cart' ? 'active' : ''} onClick={() => { setActive('cart'); onOpenCart(); }}><span className="navIconWithBadge"><Icon name="cart" size={18} /><i>{cartCount}</i></span><b>Cart</b></button><button type="button" className={active === 'bookings' ? 'active' : ''} onClick={() => setActive('bookings')}><span><Icon name="calendar" size={18} /></span><b>Bookings</b></button></nav>;
+  return <nav className="mobileBottomNav" aria-label="Mobile navigation"><button type="button" className={active === 'home' ? 'active' : ''} onClick={goHome}><span><Icon name="home" size={18} /></span><b>Home</b></button><button type="button" className={active === 'cart' ? 'active' : ''} onClick={() => { setActive('cart'); onOpenCart(); }}><span className="navIconWithBadge"><Icon name="cart" size={18} /><i>{cartCount}</i></span><b>Cart</b></button><button type="button" className={active === 'bookings' ? 'active' : ''} onClick={() => { setActive('bookings'); onOpenBookings(); }}><span><Icon name="calendar" size={18} /></span><b>Bookings</b></button></nav>;
 });
 
 function DeferredSection({ children, minHeight = 320 }: { children: React.ReactNode; minHeight?: number }) {
@@ -446,7 +447,7 @@ function GridTimeSlotCheckoutModal({ items, area, city, onClose, onSuccess }: { 
   return <div className="bookingBackdrop" role="dialog" aria-modal="true" aria-label="Confirm your order"><section className="bookingModal checkoutModal"><button className="bookingClose" onClick={onClose} aria-label="Close">×</button>{status === 'success' ? <div className="bookingSuccess"><span><Icon name="check" size={24} /></span><small>ORDER CONFIRMED</small><h2>You're all set.</h2><p>{message}</p><button onClick={onClose}>Back to services <Icon name="arrow" size={15} /></button></div> : <><span className="bookingKicker">QUICK LOGIN TO CONFIRM</span><h2>Almost there.</h2><p className="bookingIntro">Enter your name and correct phone number. Then choose a one-hour slot from 7 AM to 9 PM.</p><div className="checkoutSummary"><span>{items.length} plan{items.length > 1 ? 's' : ''} selected</span><b>{formatPrice(total)}</b></div><form onSubmit={submit}><label>Full name<input value={name} onChange={event => setName(event.target.value)} minLength={2} required placeholder="Enter your name" autoComplete="name" /></label><label>Phone number<input value={phone} onChange={event => setPhone(event.target.value)} required inputMode="tel" pattern="[+]?[0-9 -]{10,15}" placeholder="Correct 10 digit number" autoComplete="tel" /></label><label>Service date<input value={scheduledDate} onChange={event => setScheduledDate(event.target.value)} type="date" min={localDateValue()} required /></label><div className="timeSlotField"><div className="timeSlotHeading"><span>Choose a 1-hour slot</span><small>7:00 AM – 9:00 PM</small></div><div className="timeSlotGrid" role="group" aria-label="Available one-hour time slots">{bookingSlots.map(slot => <button type="button" key={slot.value} className={timeSlot === slot.value ? 'selected' : ''} aria-pressed={timeSlot === slot.value} onClick={() => setTimeSlot(slot.value)}>{slot.label}</button>)}</div></div><div className="checkoutLocation"><Icon name="pin" size={16} /><span>Booking at <b>{area}, {city}</b></span></div>{status === 'error' && <div className="bookingError">{message}</div>}<button className="bookingSubmit" disabled={status === 'saving'}>{status === 'saving' ? 'Confirming order...' : <>Confirm order <Icon name="arrow" size={16} /></>}</button></form><small className="bookingNote">No signup and no payment now. We will confirm availability for your selected date and slot.</small></>}</section></div>;
 }
 
-function TimeSlotCheckoutModal({ items, area, city, locationState, locationPincode, serviceArea, onClose, onSuccess }: { items: CartItem[]; area: string; city: string; locationState: string; locationPincode: string; serviceArea: ServiceAreaConfig; onClose: () => void; onSuccess: (orderId: string) => void }) {
+function TimeSlotCheckoutModal({ items, area, city, locationState, locationPincode, serviceArea, onClose, onSuccess }: { items: CartItem[]; area: string; city: string; locationState: string; locationPincode: string; serviceArea: ServiceAreaConfig; onClose: () => void; onSuccess: (booking: BookingRecord) => void }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [scheduledDate, setScheduledDate] = useState('');
@@ -479,7 +480,9 @@ function TimeSlotCheckoutModal({ items, area, city, locationState, locationPinco
       if (!response.ok) throw new Error(payload.message || 'Order could not be confirmed');
       window.localStorage.setItem('myapp-customer', JSON.stringify({ name: name.trim(), phone: phone.trim() }));
       items.forEach(item => trackEvent('booking_success', item.service));
-      setStatus('success'); setMessage(`Order ${payload.order?.id || ''} confirmed for ${scheduledDate} · ${selectedSlot.label}. Our team will call you shortly.`); onSuccess(payload.order?.id || '');
+      const orderId = payload.order?.id || `local-${Date.now()}`;
+      const booking: BookingRecord = { id: orderId, services: [...new Set(items.map(item => item.service))], plans: items.map(item => item.planName), amount: total, scheduledDate, timeSlot: selectedSlot.label, address: `${serviceAddress.line1}, ${serviceAddress.area}, ${serviceAddress.city} · ${serviceAddress.pincode}`, status: 'Confirmed', createdAt: new Date().toISOString() };
+      setStatus('success'); setMessage(`Order ${orderId} confirmed for ${scheduledDate} · ${selectedSlot.label}. Our team will call you shortly.`); onSuccess(booking);
     } catch (error) {
       setStatus('error');
       const rawMessage = error instanceof Error ? error.message : '';
@@ -524,6 +527,14 @@ function CartDrawer({ items, onClose, onCheckout, onChange }: { items: CartItem[
   return <div className="cartBackdrop" role="dialog" aria-modal="true" aria-label="Shopping cart"><aside className="cartDrawer"><div className="cartDrawerHead"><div><span className="catalogKicker">ALLVIA CART</span><h2>Your selected plans</h2></div><button onClick={onClose} aria-label="Close cart">×</button></div>{items.length ? <><div className="cartItems">{items.map(item => <article className="cartItem" key={item.key}><div><b>{item.planName}</b><small>{item.service} · {item.childService}</small><em>{item.duration}</em></div><div className="cartItemRight"><strong>{formatPrice(item.price * item.quantity)}</strong><div><button onClick={() => onChange(item.key, -1)}>−</button><span>{item.quantity}</span><button onClick={() => onChange(item.key, 1)}>+</button></div></div></article>)}</div><div className="cartTotal"><span>Total payable after confirmation</span><b>{formatPrice(total)}</b></div><button className="cartCheckout" onClick={onCheckout}>Continue to confirm <Icon name="arrow" size={16} /></button><small className="cartNote">Parts, if required, are quoted separately after inspection.</small></> : <div className="cartEmpty"><span><Icon name="cart" size={26} /></span><h3>Your cart is waiting.</h3><p>Select a service plan to start your order.</p><button onClick={onClose}>Explore services <Icon name="arrow" size={15} /></button></div>}</aside></div>;
 }
 
+function BookingsDrawer({ bookings, onClose, onExplore }: { bookings: BookingRecord[]; onClose: () => void; onExplore: () => void }) {
+  const formatBookingDate = (value: string) => {
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+  return <div className="cartBackdrop" role="dialog" aria-modal="true" aria-label="Bookings"><aside className="cartDrawer bookingsDrawer"><div className="cartDrawerHead"><div><span className="catalogKicker">ALLVIA BOOKINGS</span><h2>Your bookings</h2></div><button onClick={onClose} aria-label="Close bookings">×</button></div>{bookings.length ? <div className="bookingHistoryList">{bookings.map(booking => <article className="bookingHistoryCard" key={booking.id}><div className="bookingHistoryTop"><span className="bookingHistoryIcon"><Icon name="calendar" size={17} /></span><span><b>{booking.services.join(' · ')}</b><small>{booking.status} · #{booking.id}</small></span><strong>{formatPrice(booking.amount)}</strong></div><div className="bookingHistoryMeta"><span><b>Date &amp; time</b>{formatBookingDate(booking.scheduledDate)} · {booking.timeSlot}</span><span><b>Service address</b>{booking.address}</span></div><div className="bookingHistoryPlans">{booking.plans.length > 2 ? `${booking.plans.slice(0, 2).join(' · ')} +${booking.plans.length - 2} more` : booking.plans.join(' · ')}</div></article>)}</div> : <div className="cartEmpty bookingEmpty"><span><Icon name="calendar" size={26} /></span><h3>No bookings yet</h3><p>Your confirmed services will appear here. Choose a plan to get started.</p><button onClick={onExplore}>Explore services <Icon name="arrow" size={15} /></button></div>}</aside></div>;
+}
+
 function CheckoutModal({ items, area, city, onClose, onSuccess }: { items: CartItem[]; area: string; city: string; onClose: () => void; onSuccess: (orderId: string) => void }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -566,6 +577,46 @@ const serviceCardDetails: Record<string, { rating: string; reviews: string; dura
 
 function TrendingServices({ items = services, hero = defaultContent.hero, onSelect, onViewAll }: { items?: ServiceTuple[]; hero?: SiteContent['hero']; onSelect?: (service: string, price: string) => void; onViewAll?: () => void }) {
   const visibleItems = items.length > 8 ? items.slice(0, 8) : items;
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startX: number; startScrollLeft: number } | null>(null);
+  const dragMovedRef = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || visibleItems.length < 2) return;
+    const timer = window.setInterval(() => {
+      if (dragRef.current) return;
+      const loopWidth = viewport.scrollWidth / 2;
+      if (viewport.scrollLeft >= loopWidth - 8) viewport.scrollTo({ left: 0, behavior: 'auto' });
+      else viewport.scrollBy({ left: 246, behavior: 'smooth' });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [visibleItems.length]);
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    dragRef.current = { startX: event.clientX, startScrollLeft: event.currentTarget.scrollLeft };
+    dragMovedRef.current = false;
+    setIsDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const distance = event.clientX - dragRef.current.startX;
+    if (Math.abs(distance) > 6) dragMovedRef.current = true;
+    event.currentTarget.scrollLeft = dragRef.current.startScrollLeft - distance;
+  };
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setIsDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+  const suppressDraggedClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragMovedRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragMovedRef.current = false;
+  };
   return <section className="trendingSection">
     <div className="trendingHeader">
       <div>
@@ -575,7 +626,7 @@ function TrendingServices({ items = services, hero = defaultContent.hero, onSele
       </div>
       <div className="trendingBadge"><span className="liveDot" />Live near you <b>12 services</b></div>
     </div>
-    <div className="trendingViewport">
+    <div ref={viewportRef} className={`trendingViewport${isDragging ? ' isDragging' : ''}`} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} onClickCapture={suppressDraggedClick}>
       <div className="trendingTrack">
         {[...visibleItems, ...visibleItems].map(([title, description, image, price], index) => { const visual = serviceVisual(title, image); const details = serviceCardDetails[title] || { rating: '4.8', reviews: '100K', duration: '60 MINS' }; return <article className="trendCard" key={`${title}-${index}`}>
           <div className={`trendImage ${visual.image.includes('service-sheet-v2') ? 'trendSheetImage' : ''}`} style={{ backgroundImage: `url(${visual.image})`, backgroundPosition: visual.position, backgroundSize: visual.size }}>
@@ -611,6 +662,8 @@ function AllServicesModal({ services: catalog, fallbackItems, onClose, onSelect 
 
 function RestoredShowcase({ serviceItems = services, featureItems = featured, onSelect, onViewAll }: { serviceItems?: ServiceTuple[]; featureItems?: FeaturedTuple[]; onSelect?: (service: string, price: string) => void; onViewAll?: () => void }) {
   const [active, setActive] = useState(0);
+  const sliderDragStart = useRef<number | null>(null);
+  const sliderDragMoved = useRef(false);
   const controlIndexes = featureItems.length <= 5 ? featureItems.map((_, index) => index) : Array.from(new Set([0, Math.max(1, active - 1), active, Math.min(featureItems.length - 2, active + 1), featureItems.length - 1]));
   useEffect(() => {
     const images = Array.from(new Set(featureItems.map(item => optimizedImageSource(item[4])))).map(source => {
@@ -625,6 +678,31 @@ function RestoredShowcase({ serviceItems = services, featureItems = featured, on
     const timer = setInterval(() => setActive(value => (value + 1) % featureItems.length), 5000);
     return () => clearInterval(timer);
   }, [featureItems.length]);
+  const handleSliderPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('button')) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    sliderDragStart.current = event.clientX;
+    sliderDragMoved.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const handleSliderPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (sliderDragStart.current === null) return;
+    if (Math.abs(event.clientX - sliderDragStart.current) > 8) sliderDragMoved.current = true;
+  };
+  const handleSliderPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (sliderDragStart.current === null) return;
+    const distance = event.clientX - sliderDragStart.current;
+    sliderDragStart.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (Math.abs(distance) < 45) return;
+    setActive(value => (value + (distance < 0 ? 1 : featureItems.length - 1)) % featureItems.length);
+  };
+  const suppressSliderClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!sliderDragMoved.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    sliderDragMoved.current = false;
+  };
   const slide = featureItems[active % featureItems.length];
   const firstServices = serviceItems.slice(0, 8);
   const showcaseItems = [...firstServices, ...serviceItems.filter(([title]) => title.toLowerCase() === 'car pooling' && !firstServices.some(([firstTitle]) => firstTitle.toLowerCase() === 'car pooling'))];
@@ -636,7 +714,7 @@ function RestoredShowcase({ serviceItems = services, featureItems = featured, on
       <button type="button" className="showAll" onClick={onViewAll}>View all services <Icon name="arrow" size={15} /></button>
     </aside>
     <div className="rightShowcase">
-      <div className={`serviceSlider slide${active}`}>
+      <div className={`serviceSlider slide${active}`} onPointerDown={handleSliderPointerDown} onPointerMove={handleSliderPointerMove} onPointerUp={handleSliderPointerUp} onPointerCancel={handleSliderPointerUp} onClickCapture={suppressSliderClick}>
         <img
           className="serviceSliderImage"
           key={slide[5] || slide[0]}
@@ -717,11 +795,62 @@ export default function Page() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [selectedService, setSelectedService] = useState<ServiceCatalogItem | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [bookingHistory, setBookingHistory] = useState<BookingRecord[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [bookingsOpen, setBookingsOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutItems, setCheckoutItems] = useState<CartItem[]>([]);
   const [allServicesOpen, setAllServicesOpen] = useState(false);
   const [serviceArea, setServiceArea] = useState<ServiceAreaConfig>(DEFAULT_SERVICE_AREA);
+  const homeScrollGuardAdded = useRef(false);
+
+  useEffect(() => {
+    try {
+      const savedCart = JSON.parse(localStorage.getItem('myapp_cart') || '[]');
+      if (Array.isArray(savedCart)) setCart(savedCart as CartItem[]);
+    } catch {
+      localStorage.removeItem('myapp_cart');
+    }
+
+    try {
+      const savedBookings = JSON.parse(localStorage.getItem('allvia_bookings') || '[]');
+      if (Array.isArray(savedBookings)) setBookingHistory(savedBookings as BookingRecord[]);
+    } catch {
+      localStorage.removeItem('allvia_bookings');
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('openCart') === '1') {
+      if (params.get('from') === 'landing') setShowLocation(false);
+      setCartOpen(true);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (homeScrollGuardAdded.current || window.location.pathname !== '/' || window.location.search) return;
+    const handleScroll = () => {
+      if (homeScrollGuardAdded.current || window.scrollY <= 8) return;
+      homeScrollGuardAdded.current = true;
+      const currentState = window.history.state && typeof window.history.state === 'object'
+        ? window.history.state
+        : {};
+      window.history.pushState({ ...currentState, allviaHomeScrollGuard: true }, '', window.location.href);
+    };
+
+    const handleHomeBack = () => {
+      if (!homeScrollGuardAdded.current) return;
+      homeScrollGuardAdded.current = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('popstate', handleHomeBack);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('popstate', handleHomeBack);
+    };
+  }, []);
 
   const activeServices: ServiceTuple[] = useMemo(() => content.services.filter(item => item.active).map(item => [item.name, item.description, item.image, item.price]), [content.services]);
   const catalogSliderServices = useMemo(() => catalogServiceRows(serviceCatalog), [serviceCatalog]);
@@ -745,10 +874,33 @@ export default function Page() {
     setSelectedService({ id: service.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: service, category: contentService?.category || 'Services', description: contentService?.description || 'Choose a verified service plan.', image: contentService?.image || '', active: true, subServices: [{ id: 'quick-plan', name: 'Available plans', description: 'Transparent pricing', active: true, children: [{ id: 'quick-option', name: service, description: 'Professional service at home.', active: true, plans: [{ id: 'quick-plan', name: 'Standard visit', price: amount, duration: 'As scheduled', description: 'A verified professional will confirm the scope before work.', includes: ['Professional visit', 'Transparent quote'], active: true }] }] }] });
   };
   const openSearchPlan = (result: ServicePlanSearchResult) => { trackEvent('service_click', result.service.name); setQuery(''); setSelectedService(result.service); };
-  const addToCart = (item: CartItem) => { setCart(current => { const existing = current.find(value => value.key === item.key); return existing ? current.map(value => value.key === item.key ? { ...value, quantity: value.quantity + 1 } : value) : [...current, item]; }); setSelectedService(null); setCartOpen(true); };
+  const addToCart = (item: CartItem) => {
+    setCart(current => {
+      const next = current.find(value => value.key === item.key)
+        ? current.map(value => value.key === item.key ? { ...value, quantity: value.quantity + 1 } : value)
+        : [...current, item];
+      localStorage.setItem('myapp_cart', JSON.stringify(next));
+      return next;
+    });
+    setSelectedService(null);
+    setCartOpen(true);
+  };
   const bookDriverPlan = (offer: DriverPlanOffer) => { trackEvent('booking_started', offer.service.name); addToCart({ key: `${offer.service.id}-${offer.subService.id}-${offer.childService.id}-${offer.plan.id}`, serviceId: offer.service.id, service: offer.service.name, subService: offer.subService.name, subServiceId: offer.subService.id, childService: offer.childService.name, childServiceId: offer.childService.id, planId: offer.plan.id, planName: offer.plan.name, price: offer.plan.price, duration: offer.plan.duration, quantity: 1 }); };
-  const changeCart = (key: string, delta: number) => setCart(current => current.flatMap(item => item.key === key ? (item.quantity + delta > 0 ? [{ ...item, quantity: item.quantity + delta }] : []) : [item]));
+  const changeCart = (key: string, delta: number) => setCart(current => {
+    const next = current.flatMap(item => item.key === key ? (item.quantity + delta > 0 ? [{ ...item, quantity: item.quantity + delta }] : []) : [item]);
+    localStorage.setItem('myapp_cart', JSON.stringify(next));
+    return next;
+  });
   const openCheckout = () => { if (!cart.length) return; setCheckoutItems(cart); setCartOpen(false); setCheckoutOpen(true); };
+  const saveBooking = (booking: BookingRecord) => {
+    setBookingHistory(current => {
+      const next = [booking, ...current.filter(item => item.id !== booking.id)].slice(0, 20);
+      localStorage.setItem('allvia_bookings', JSON.stringify(next));
+      return next;
+    });
+    setCart([]);
+    localStorage.removeItem('myapp_cart');
+  };
   const openAllServices = () => { trackEvent('view_all_services'); setAllServicesOpen(true); };
 
   const openManualLocation = () => {
@@ -910,7 +1062,7 @@ export default function Page() {
     return () => { cancelled = true; };
   }, [showLocation]);
 
-  const currentLocationLabel = locating ? 'Finding services near you...' : formatLocationLabel({ area, city, state: locationState, pincode: locationPincode, country: locationCountry });
+  const currentLocationLabel = locating ? 'Finding services near you...' : formatLocationLabel({ area, city, state: locationState, country: locationCountry });
   const locationIsUnavailable = Boolean(!locating && locationPincode && !isJaipurServiceLocation({ state: locationState, city, pincode: locationPincode }, serviceArea));
   return <>
     <AppOverlays />
@@ -925,13 +1077,14 @@ export default function Page() {
        {carPoolingService && <CarPoolingSection service={carPoolingService} onBook={offer => setSelectedService(offer.service)} />}
        {acService && <AcPlansSection service={acService} onBook={bookDriverPlan} />}
         {washingMachineService && <WashingMachinePlansSection service={washingMachineService} onBook={bookDriverPlan} showHero={false} />}
-      <footer className="siteFooter"><div className="footerTop"><div className="footerBrandBlock"><div className="premiumBrand"><b>A</b><span>Allvia</span></div><p>Thoughtful services for real life. Trusted professionals, transparent pricing and care that comes to your doorstep.</p><div className="footerLocation"><Icon name="pin" size={15} /><span>Serving your neighbourhood<br /><b>{area}, {city}</b></span></div><a className="footerSupportLink" href="mailto:careallvia@gmail.com">Need help? <b>careallvia@gmail.com</b></a></div><div className="footerColumn"><h3>Explore</h3><a href="#services">All services</a><a href="#services">Home cleaning</a><a href="#services">Salon at home</a><a href="#services">Appliance repair</a><a href="#services">Hire a driver</a></div><div className="footerColumn"><h3>Allvia</h3><a href="#about">About us</a><a href="#care">How it works</a><a href="#care">Our professionals</a><a href="mailto:careallvia@gmail.com">Help &amp; support</a><a href="#care">Careers</a></div><div className="footerNewsletter"><span className="footerKicker">STAY IN THE LOOP</span><h3>Good care, delivered.</h3><p>Get useful home-care tips, fresh offers and service updates in your inbox.</p><div className="footerSubscribe"><input type="email" placeholder="Your email address" aria-label="Your email address" /><button>Join</button></div><small>By subscribing, you agree to our updates.</small></div></div><div className="footerBottom"><span>© 2026 Allvia. All rights reserved.</span><div><a href="/privacy">Privacy</a><a href="#terms">Terms</a><a href="#safety">Safety</a><span className="footerMade">Made for everyday life</span></div></div></footer>
+      <footer className="siteFooter"><div className="footerTop"><div className="footerBrandBlock"><div className="premiumBrand"><b>A</b><span>Allvia</span></div><p>Thoughtful services for real life. Trusted professionals, transparent pricing and care that comes to your doorstep.</p><div className="footerLocation"><Icon name="pin" size={15} /><span>Serving your neighbourhood<br /><b>{area}, {city}</b></span></div><a className="footerSupportLink" href="mailto:careallvia@gmail.com">Need help? <b>careallvia@gmail.com</b></a><a className="footerSupportLink" href="tel:+919376618102">Call for help or enquiry: <b>9376618102</b></a></div><div className="footerColumn"><h3>Explore</h3><a href="#services">All services</a><a href="#services">Home cleaning</a><a href="#services">Salon at home</a><a href="#services">Appliance repair</a><a href="#services">Hire a driver</a></div><div className="footerColumn"><h3>Allvia</h3><a href="#about">About us</a><a href="#care">How it works</a><a href="#care">Our professionals</a><a href="mailto:careallvia@gmail.com">Help &amp; support</a><a href="#care">Careers</a></div><div className="footerNewsletter"><span className="footerKicker">STAY IN THE LOOP</span><h3>Good care, delivered.</h3><p>Get useful home-care tips, fresh offers and service updates in your inbox.</p><div className="footerSubscribe"><input type="email" placeholder="Your email address" aria-label="Your email address" /><button>Join</button></div><small>By subscribing, you agree to our updates.</small></div></div><div className="footerBottom"><span>© 2026 Allvia. All rights reserved.</span><div><a href="/privacy">Privacy</a><a href="#terms">Terms</a><a href="#safety">Safety</a><span className="footerMade">Made for everyday life</span></div></div></footer>
      </>}
      </main>}
-    {!showLocation && !pageDataLoading && <MobileBottomNav cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} onOpenCart={() => setCartOpen(true)} />}
+    {!showLocation && !pageDataLoading && <MobileBottomNav cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} onOpenCart={() => setCartOpen(true)} onOpenBookings={() => setBookingsOpen(true)} />}
     {allServicesOpen && <AllServicesModal services={serviceCatalog} fallbackItems={activeServices.length ? activeServices : services} onClose={() => setAllServicesOpen(false)} onSelect={openBooking} />}
     {selectedService && <ServiceDetailsModalV2 service={selectedService} onClose={() => setSelectedService(null)} onAdd={addToCart} />}
     {cartOpen && <CartDrawer items={cart} onClose={() => setCartOpen(false)} onCheckout={openCheckout} onChange={changeCart} />}
-    {checkoutOpen && <TimeSlotCheckoutModal items={checkoutItems} area={area} city={city} locationState={locationState} locationPincode={locationPincode} serviceArea={serviceArea} onClose={() => { setCheckoutOpen(false); setCheckoutItems([]); }} onSuccess={() => setCart([])} />}
+    {bookingsOpen && <BookingsDrawer bookings={bookingHistory} onClose={() => setBookingsOpen(false)} onExplore={() => { setBookingsOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
+    {checkoutOpen && <TimeSlotCheckoutModal items={checkoutItems} area={area} city={city} locationState={locationState} locationPincode={locationPincode} serviceArea={serviceArea} onClose={() => { setCheckoutOpen(false); setCheckoutItems([]); }} onSuccess={saveBooking} />}
   </>;
 }

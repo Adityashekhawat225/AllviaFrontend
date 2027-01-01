@@ -448,3 +448,4 @@
     margin-top: 8px;
   }
 }
+.trendingViewport{overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;touch-action:pan-y;cursor:grab;user-select:none}.trendingViewport::-webkit-scrollbar{display:none}.trendingViewport.isDragging{cursor:grabbing}.trendingTrack{animation:none!important;will-change:scroll-position}.serviceSlider{touch-action:pan-y;cursor:grab;user-select:none}.serviceSlider:active{cursor:grabbing}.serviceSliderImage{pointer-events:none;user-select:none;-webkit-user-drag:none}

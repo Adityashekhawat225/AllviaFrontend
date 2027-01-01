@@ -14,26 +14,45 @@ export type CatalogService={id:string;name:string;category:string;description:st
 
 const API_URL=process.env.NEXT_PUBLIC_API_URL||'http://localhost:4000';
 const PUBLIC_SITE_URL=process.env.NEXT_PUBLIC_SITE_URL||'';
+const SERVER_CACHE_TTL=60_000;
+let seoStoreCache:{value:SeoStore;expiresAt:number}|undefined;
+let serviceCatalogCache:{value:CatalogService[];expiresAt:number}|undefined;
+let seoStoreLoad:Promise<SeoStore|null>|undefined;
+let serviceCatalogLoad:Promise<CatalogService[]>|undefined;
 
 async function fetchJson<T>(path:string):Promise<T|null>{
   try{
-    const response=await fetch(`${API_URL}${path}`,{next:{revalidate:60}});
+    const response=await fetch(`${API_URL}${path}`,{cache:'no-store'});
     if(!response.ok)return null;
     return await response.json() as T;
   }catch{return null}
 }
 
 export async function getSeoStore():Promise<SeoStore|null>{
-  const data=await fetchJson<{success:boolean;websiteName?:string;config?:SeoConfig;categories:SeoCategory[];cities:SeoCity[];localities:SeoLocality[];services:SeoService[];serviceLocalities?:SeoServiceLocality[]}>('/api/seo');
-  if(!data)return null;
-  return {config:data.config||{
+  if(seoStoreCache&&seoStoreCache.expiresAt>Date.now())return seoStoreCache.value;
+  if(seoStoreLoad)return seoStoreLoad;
+  seoStoreLoad=(async()=>{
+    const data=await fetchJson<{success:boolean;websiteName?:string;config?:SeoConfig;categories:SeoCategory[];cities:SeoCity[];localities:SeoLocality[];services:SeoService[];serviceLocalities?:SeoServiceLocality[]}>('/api/seo');
+    if(!data)return null;
+    const store={config:data.config||{
  websiteName:data.websiteName||'Allvia',brandName:data.websiteName||'Allvia',logoUrl:'',brandDescription:'At-home services for your home, beauty and everyday journeys.',socialProfiles:[],siteUrl:'http://localhost:3000',defaultTitle:'At-home services in Jaipur | Allvia',defaultDescription:'Explore at-home services in Jaipur.',defaultOgImage:'/services/optimized/appliance-service-sheet-v2.png'
-  },categories:data.categories||[],cities:data.cities||[],localities:data.localities||[],services:data.services||[],serviceLocalities:data.serviceLocalities||[]};
+    },categories:data.categories||[],cities:data.cities||[],localities:data.localities||[],services:data.services||[],serviceLocalities:data.serviceLocalities||[]};
+    seoStoreCache={value:store,expiresAt:Date.now()+SERVER_CACHE_TTL};
+    return store;
+  })();
+  try{return await seoStoreLoad;}finally{seoStoreLoad=undefined;}
 }
 
 export async function getServiceCatalog():Promise<CatalogService[]>{
-  const data=await fetchJson<{services:CatalogService[]}>('/api/service-catalog');
-  return data?.services||[];
+  if(serviceCatalogCache&&serviceCatalogCache.expiresAt>Date.now())return serviceCatalogCache.value;
+  if(serviceCatalogLoad)return serviceCatalogLoad;
+  serviceCatalogLoad=(async()=>{
+    const data=await fetchJson<{services:CatalogService[]}>('/api/service-catalog');
+    const catalog=data?.services||[];
+    if(data)serviceCatalogCache={value:catalog,expiresAt:Date.now()+SERVER_CACHE_TTL};
+    return catalog;
+  })();
+  try{return await serviceCatalogLoad;}finally{serviceCatalogLoad=undefined;}
 }
 
 export function findCity(store:SeoStore,slug:string){return store.cities.find(city=>city.citySlug===slug);}

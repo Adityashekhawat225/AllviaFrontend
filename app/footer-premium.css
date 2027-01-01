@@ -541,3 +541,21 @@
     padding-right: 14px;
   }
 }
+
+/* Keep footer rows inside the viewport when width and padding are combined. */
+.siteFooter .footerTop,
+.siteFooter .footerBottom {
+  box-sizing: border-box;
+}
+
+@media (min-width: 681px) and (max-width: 1100px) {
+  .siteFooter .footerBottom {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .siteFooter .footerBottom > div {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
